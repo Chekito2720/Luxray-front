@@ -1,1 +1,174 @@
-/* You can add global styles to this file, and also import other style files */
+/* ============================================================
+   LuxRay — Estilos globales
+   Design tokens centralizados y reset ligero.
+   Breakpoints estandarizados: 560 / 768 / 992 / 1200
+   ============================================================ */
+
+/* ── Design Tokens ────────────────────────────────────────── */
+:root {
+  /* Paleta */
+  --lr-blue-primary: #1565c0;
+  --lr-blue-dark: #0d47a1;
+  --lr-blue-light: #5e92f3;
+  --lr-yellow-bolt: #fdd835;
+  --lr-yellow-warm: #ffb300;
+  --lr-gray-50: #f8fafc;
+  --lr-gray-100: #f1f5f9;
+  --lr-gray-200: #e2e8f0;
+  --lr-gray-300: #cbd5e1;
+  --lr-gray-500: #64748b;
+  --lr-gray-700: #334155;
+  --lr-gray-900: #0f172a;
+
+  /* Estados */
+  --lr-success: #16a34a;
+  --lr-warning: #f59e0b;
+  --lr-danger: #dc2626;
+  --lr-info: #0284c7;
+
+  /* Forma */
+  --lr-radius-sm: 6px;
+  --lr-radius-md: 10px;
+  --lr-radius-lg: 16px;
+  --lr-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.08);
+  --lr-shadow-md: 0 4px 6px rgba(15, 23, 42, 0.08), 0 2px 4px rgba(15, 23, 42, 0.06);
+  --lr-shadow-lg: 0 12px 24px rgba(15, 23, 42, 0.12);
+  --lr-transition: 180ms ease;
+
+  /* Tipografía */
+  --lr-font-base: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --lr-font-headings: 'Segoe UI', system-ui, sans-serif;
+
+  /* Breakpoints (referencia documental; se usan en media queries directamente) */
+  --lr-bp-sm:  560px;
+  --lr-bp-md:  768px;
+  --lr-bp-lg:  992px;
+  --lr-bp-xl: 1200px;
+}
+
+/* ── Reset suave ──────────────────────────────────────────── */
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--lr-gray-50);
+  color: var(--lr-gray-900);
+  font-family: var(--lr-font-base);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--lr-font-headings);
+  margin: 0;
+  line-height: 1.25;
+  color: var(--lr-gray-900);
+}
+
+a {
+  color: var(--lr-blue-primary);
+  text-decoration: none;
+  transition: color var(--lr-transition);
+}
+a:hover { color: var(--lr-blue-dark); }
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+img { max-width: 100%; display: block; }
+
+ul { list-style: none; padding: 0; margin: 0; }
+
+/* ── Utilidades compartidas ───────────────────────────────── */
+.lr-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.lr-section-title {
+  font-size: clamp(1.4rem, 4vw, 1.875rem);
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 0.5rem;
+}
+
+.lr-section-subtitle {
+  text-align: center;
+  color: var(--lr-gray-500);
+  margin-bottom: 2.5rem;
+  font-size: clamp(0.9rem, 2.5vw, 1rem);
+}
+
+/* ── Spinner reutilizable ─────────────────────────────────── */
+.lr-spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid var(--lr-gray-200);
+  border-top-color: var(--lr-blue-primary);
+  border-radius: 50%;
+  animation: lr-spin 800ms linear infinite;
+  margin: 0 auto 1rem;
+}
+@keyframes lr-spin { to { transform: rotate(360deg); } }
+
+/* ── Botones persuasivos reutilizables ────────────────────── */
+.btn-cta-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--lr-yellow-bolt);
+  color: var(--lr-blue-dark);
+  font-weight: 700;
+  padding: 0.875rem 2rem;
+  border: none;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  box-shadow: var(--lr-shadow-md);
+  transition: transform var(--lr-transition), box-shadow var(--lr-transition);
+}
+.btn-cta-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--lr-shadow-lg);
+  background: var(--lr-yellow-warm);
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: transparent;
+  color: var(--lr-blue-primary);
+  border: 2px solid var(--lr-blue-primary);
+  padding: 0.7rem 1.75rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: all var(--lr-transition);
+}
+.btn-secondary:hover {
+  background: var(--lr-blue-primary);
+  color: #fff;
+}
+
+/* ── Utilidades responsivas globales ──────────────────────── */
+.lr-hide-sm { display: initial; }
+.lr-hide-md { display: initial; }
+
+@media (max-width: 768px) {
+  .lr-hide-md { display: none !important; }
+}
+@media (max-width: 560px) {
+  .lr-hide-sm { display: none !important; }
+  .lr-container { padding: 0 1rem; }
+}

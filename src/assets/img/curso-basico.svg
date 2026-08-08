@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240" viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice">
+  <rect width="400" height="240" fill="#4caf50"/>
+  <g transform="translate(170,40)" fill="#ffffff">
+    <path d="M30,0 L0,90 L36,90 L18,160 L60,75 L24,75 L42,0 Z" opacity="0.95"/>
+    <rect x="6" y="150" width="48" height="6" rx="3"/>
+    <rect x="6" y="162" width="48" height="4" rx="2" opacity="0.7"/>
+  </g>
+  <text x="200" y="220" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700">Básico</text>
+</svg>

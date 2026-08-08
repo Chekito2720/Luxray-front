@@ -1,0 +1,55 @@
+<aside class="lr-admin-sidebar" [class.open]="drawerVisible()">
+  <div class="sidebar-header">
+    <div class="brand">
+      <i class="pi pi-bolt brand-icon"></i>
+      <span class="brand-name">LuxRay Admin</span>
+    </div>
+    <button class="sidebar-close" (click)="closeDrawer()" aria-label="Cerrar menú">
+      <i class="pi pi-times"></i>
+    </button>
+  </div>
+
+  <nav class="sidebar-nav">
+    <ul>
+      <li *ngFor="let item of menuItems" [class.active]="router.url === item.ruta">
+        <a [routerLink]="item.ruta" routerLinkActive="active" (click)="closeDrawer()">
+          <i [class]="item.icono"></i>
+          <span>{{ item.label }}</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-info" *ngIf="usuario() as u">
+      <div class="user-avatar">{{ u.nombre.charAt(0) }}{{ u.apellido.charAt(0) }}</div>
+      <div class="user-details">
+        <span class="user-name">{{ u.nombre }} {{ u.apellido }}</span>
+        <span class="user-role">{{ u.rol }}</span>
+      </div>
+    </div>
+    <button class="btn-logout" (click)="logout()">
+      <i class="pi pi-sign-out"></i>
+      <span>Cerrar sesión</span>
+    </button>
+  </div>
+</aside>
+
+<!-- Overlay para móviles -->
+<div class="lr-admin-overlay" [class.visible]="drawerVisible()" (click)="closeDrawer()"></div>
+
+<!-- Header superior en móviles -->
+<header class="lr-admin-topbar">
+  <button class="lr-admin-toggle" (click)="toggleDrawer()" aria-label="Abrir menú">
+    <i class="pi pi-bars"></i>
+  </button>
+  <div class="topbar-brand">
+    <i class="pi pi-bolt"></i>
+    <span>Admin</span>
+  </div>
+  <div class="topbar-spacer"></div>
+</header>
+
+<main class="lr-admin-main" [class.sidebar-open]="drawerVisible()">
+  <router-outlet />
+</main>

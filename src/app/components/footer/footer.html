@@ -1,0 +1,91 @@
+<footer class="lr-footer">
+  <div class="lr-footer-container">
+
+    <!-- Columna 1: Marca + descripción + redes -->
+    <div class="lr-footer-col lr-footer-brand">
+      <div class="lr-footer-logo">
+        <span class="lr-footer-bolt"><i class="pi pi-bolt"></i></span>
+        <span class="lr-footer-brand-name">LuxRay</span>
+      </div>
+      <p class="lr-footer-tagline">
+        Aprende electricidad de forma profesional con cursos especializados, instructores certificados
+        y contenido práctico. Desde lo básico hasta sistemas avanzados.
+      </p>
+      <div class="lr-footer-social">
+        <a *ngFor="let red of redes"
+           [href]="red.url"
+           [attr.aria-label]="red.nombre"
+           [title]="red.nombre"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="lr-social-btn">
+          <i [class]="red.iconClass"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- Columna 2: Enlaces rápidos -->
+    <div class="lr-footer-col">
+      <h4 class="lr-footer-heading">Enlaces Rápidos</h4>
+      <ul class="lr-footer-list">
+        <li *ngFor="let link of enlacesRapidos">
+          <a *ngIf="!link.externo; else extLink" [routerLink]="link.comando">{{ link.label }}</a>
+          <ng-template #extLink>
+            <a [href]="link.externo" target="_blank" rel="noopener noreferrer">{{ link.label }}</a>
+          </ng-template>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Columna 3: Cursos destacados -->
+    <div class="lr-footer-col">
+      <h4 class="lr-footer-heading">Cursos Populares</h4>
+      <ul class="lr-footer-list">
+        <li *ngFor="let curso of cursosDestacados">
+          <a routerLink="/cursos">{{ curso }}</a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Columna 4: Contacto -->
+    <div class="lr-footer-col">
+      <h4 class="lr-footer-heading">Contacto</h4>
+      <ul class="lr-footer-contact">
+        <li>
+          <i class="pi pi-envelope"></i>
+          <a [href]="'mailto:' + emailContacto.replace('&#64;', '@')">{{ emailContacto }}</a>
+        </li>
+        <li>
+          <i class="pi pi-phone"></i>
+          <a [href]="'tel:' + telefono.replace(' ', '')">{{ telefono }}</a>
+        </li>
+        <li>
+          <i class="pi pi-map-marker"></i>
+          <span>{{ direccion }}</span>
+        </li>
+        <li>
+          <i class="pi pi-clock"></i>
+          <span>Lun–Vie · 9:00 a 18:00</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Bottom bar -->
+  <div class="lr-footer-bottom">
+    <div class="lr-footer-bottom-inner">
+      <p>© {{ anio }} LuxRay. Todos los derechos reservados.</p>
+      <div class="lr-footer-legal">
+        <a routerLink="/acerca-de">Acerca de</a>
+        <span>·</span>
+        <a routerLink="/faq">FAQ</a>
+        <span>·</span>
+        <a routerLink="/terminos">Términos</a>
+        <span>·</span>
+        <a routerLink="/privacidad">Privacidad</a>
+        <span>·</span>
+        <a routerLink="/contacto">Contacto</a>
+      </div>
+    </div>
+  </div>
+</footer>

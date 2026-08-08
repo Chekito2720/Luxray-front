@@ -1,0 +1,164 @@
+<div class="admin-page">
+  <p-toast></p-toast>
+  <p-confirmDialog></p-confirmDialog>
+
+  <div class="page-header">
+    <h1 class="page-title">Gestión de Cursos</h1>
+    <p class="page-subtitle">Administra el catálogo de cursos de la plataforma</p>
+  </div>
+
+  <!-- Cargando -->
+  <div class="state-box" *ngIf="cargando()">
+    <div class="spinner"></div>
+    <p>Cargando cursos...</p>
+  </div>
+
+  <!-- Tabla -->
+  <div class="table-card" *ngIf="!cargando()">
+    <div class="table-header">
+      <h3>Catálogo de cursos ({{ cursos().length }})</h3>
+      <button class="btn-nuevo" (click)="nuevoCurso()">
+        <i class="pi pi-plus"></i> Nuevo curso
+      </button>
+    </div>
+
+    <div class="table-responsive">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Curso</th>
+            <th>Nivel</th>
+            <th>Instructor</th>
+            <th>Semanas</th>
+            <th>Lecciones</th>
+            <th>Estudiantes</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let c of cursos()">
+            <td>
+              <div class="curso-info">
+                <span class="curso-icon" [style.background]="c.color">
+                  <i [class]="'pi ' + c.icon"></i>
+                </span>
+                <span class="curso-nombre">{{ c.titulo }}</span>
+              </div>
+            </td>
+            <td><span class="badge" [class]="'badge-' + c.nivelKey">{{ nivelLabel(c.nivelKey) }}</span></td>
+            <td>{{ c.instructor }}</td>
+            <td>{{ c.semanas }}</td>
+            <td>{{ c.lecciones }}</td>
+            <td>{{ c.estudiantes }}</td>
+            <td>
+              <span class="status-badge" [class]="c.publicado ? 'status-publicado' : 'status-borrador'">
+                {{ c.publicado ? 'Publicado' : 'Borrador' }}
+              </span>
+            </td>
+            <td>
+              <div class="acciones">
+                <button class="btn-icon" (click)="togglePublicado(c)"
+                        [title]="c.publicado ? 'Despublicar' : 'Publicar'">
+                  <i [class]="c.publicado ? 'pi pi-eye-slash' : 'pi pi-eye'"></i>
+                </button>
+                <button class="btn-icon" (click)="editarCurso(c)" title="Editar">
+                  <i class="pi pi-pencil"></i>
+                </button>
+                <button class="btn-icon danger" (click)="confirmarEliminar(c)" title="Eliminar">
+                  <i class="pi pi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="state-box empty" *ngIf="cursos().length === 0">
+      <span>📚</span>
+      <p>No hay cursos registrados. Crea el primero.</p>
+    </div>
+  </div>
+
+  <!-- Modal crear/editar -->
+  <p-dialog
+    [header]="editandoId() ? 'Editar curso' : 'Nuevo curso'"
+    [(visible)]="modalVisible"
+    [modal]="true"
+    [style]="{ width: '720px' }"
+    [draggable]="false"
+    [resizable]="false"
+    [closeOnEscape]="true"
+    styleClass="admin-dialog">
+
+    <form [formGroup]="form" class="curso-form" (ngSubmit)="guardar()">
+      <div class="form-grid">
+
+        <div class="field full">
+          <label>Título *</label>
+          <input pInputText formControlName="titulo" maxlength="160" placeholder="Ej. Instalaciones residenciales básicas" />
+          <small class="error" *ngIf="form.get('titulo')?.touched && form.get('titulo')?.invalid">
+            Mínimo 3 caracteres.
+          </small>
+        </div>
+
+        <div class="field full">
+          <label>Descripción *</label>
+          <textarea pTextarea formControlName="descripcion" rows="3" maxlength="500"
+                    placeholder="Describe brevemente el contenido del curso"></textarea>
+          <small class="error" *ngIf="form.get('descripcion')?.touched && form.get('descripcion')?.invalid">
+            Mínimo 10 caracteres.
+          </small>
+        </div>
+
+        <div class="field">
+          <label>Nivel *</label>
+          <p-select [options]="niveles" formControlName="nivel" optionLabel="label" optionValue="value"
+                    appendTo="body" placeholder="Selecciona nivel"></p-select>
+        </div>
+
+        <div class="field">
+          <label>Instructor</label>
+          <input pInputText formControlName="instructor" placeholder="Nombre del instructor" />
+        </div>
+
+        <div class="field">
+          <label>Semanas</label>
+          <p-inputNumber formControlName="semanas" [min]="1" [max]="104" [showButtons]="true"></p-inputNumber>
+        </div>
+
+        <div class="field">
+          <label>Lecciones</label>
+          <p-inputNumber formControlName="lecciones" [min]="0" [max]="500" [showButtons]="true"></p-inputNumber>
+        </div>
+
+        <div class="field">
+          <label>Icono</label>
+          <p-select [options]="iconos" formControlName="icon" optionLabel="label" optionValue="value"
+                    appendTo="body" placeholder="Selecciona icono"></p-select>
+        </div>
+
+        <div class="field">
+          <label>Color</label>
+          <div class="color-row">
+            <p-colorPicker formControlName="color" appendTo="body"></p-colorPicker>
+            <span class="color-preview" [style.background]="form.value.color"></span>
+            <code>{{ form.value.color }}</code>
+          </div>
+        </div>
+
+        <div class="field full check">
+          <p-checkbox formControlName="publicado" [binary]="true" inputId="publicado"></p-checkbox>
+          <label for="publicado" class="check-label">Publicado (visible para usuarios)</label>
+        </div>
+      </div>
+    </form>
+
+    <ng-template pTemplate="footer">
+      <button pButton label="Cancelar" class="p-button-text" (click)="modalVisible.set(false)" [disabled]="guardando()"></button>
+      <button pButton [label]="editandoId() ? 'Guardar cambios' : 'Crear curso'"
+              icon="pi pi-check" (click)="guardar()" [loading]="guardando()"></button>
+    </ng-template>
+  </p-dialog>
+</div>

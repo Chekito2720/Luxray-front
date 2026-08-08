@@ -1,0 +1,196 @@
+
+
+<!-- LOADING -->
+<div class="state-box" *ngIf="loading">
+  <div class="spinner"></div>
+  <p>Cargando curso...</p>
+</div>
+
+<!-- ERROR -->
+<div class="state-box error-box" *ngIf="!loading && error">
+  <span>⚠️</span>
+  <p>{{ error }}</p>
+  <button class="btn-retry" (click)="cargarCurso()">Reintentar</button>
+</div>
+
+<!-- LAYOUT PRINCIPAL -->
+<div class="detalle-layout" *ngIf="!loading && !error">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar" [class.sidebar-open]="sidebarOpen">
+    <div class="sidebar-header">
+      <h2 class="sidebar-title">Contenido del Curso</h2>
+      <button class="sidebar-close" (click)="closeSidebar(); $event.stopPropagation()" aria-label="Cerrar menú">✕</button>
+    </div>
+
+    <div class="sidebar-search">
+      <span>🔍</span>
+      <input
+        type="text"
+        placeholder="Buscar en este curso..."
+        [(ngModel)]="searchLeccion"
+        (ngModelChange)="filtrarLecciones()"
+        class="sidebar-search-input"
+      />
+    </div>
+
+    <div class="secciones-list">
+      <div class="seccion" *ngFor="let seccion of seccionesFiltradas">
+        <h3 class="seccion-titulo">{{ seccion.titulo }}</h3>
+
+        <div
+          class="leccion-item"
+          *ngFor="let leccion of seccion.lecciones"
+          [class.leccion-activa]="leccionActiva?.id === leccion.id"
+          [class.leccion-completada]="leccion.completada"
+          (click)="seleccionarLeccion(leccion); closeSidebar()"
+        >
+          <div class="leccion-icon">
+            <span *ngIf="leccion.tipo === 'video'">▶</span>
+            <span *ngIf="leccion.tipo === 'quiz'">?</span>
+            <span *ngIf="leccion.tipo === 'lectura'">📄</span>
+          </div>
+          <div class="leccion-info">
+            <span class="leccion-nombre">{{ leccion.titulo }}</span>
+            <span class="leccion-duracion">{{ leccion.duracion }}</span>
+          </div>
+          <span class="completada-check" *ngIf="leccion.completada">✓</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Overlay móvil -->
+  <div class="sidebar-overlay" [class.visible]="sidebarOpen" (click)="closeSidebar()" aria-hidden="true"></div>
+
+  <!-- ── CONTENIDO PRINCIPAL ── -->
+  <main class="contenido-main">
+
+    <!-- Hamburger button (solo móvil) -->
+    <button class="sidebar-toggle" (click)="toggleSidebar()" aria-label="Abrir menú de lecciones" aria-expanded="{{sidebarOpen}}">
+      <span class="hamburger-line"></span>
+      <span class="hamburger-line"></span>
+      <span class="hamburger-line"></span>
+    </button>
+
+    <!-- ══ VISTA: VIDEO ══ -->
+    <ng-container *ngIf="leccionActiva && leccionActiva.tipo === 'video'">
+      <span class="tipo-badge badge-video">Video</span>
+
+      <!-- Reproductor real de YouTube si hay videoUrl -->
+      <div class="video-player" *ngIf="youtubeEmbed(leccionActiva.videoUrl); else videoPlaceholder">
+        <iframe
+          [src]="youtubeEmbed(leccionActiva.videoUrl)"
+          frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+          class="video-iframe">
+        </iframe>
+      </div>
+
+      <!-- Placeholder si no hay URL -->
+      <ng-template #videoPlaceholder>
+        <div class="video-player">
+          <div class="video-placeholder">
+            <div class="video-play-icon"><span class="play-box">▶</span></div>
+            <p class="video-titulo-player">Video no disponible</p>
+            <p class="video-subtitulo-player">{{ leccionActiva.titulo }} – {{ leccionActiva.duracion }}</p>
+          </div>
+        </div>
+      </ng-template>
+
+      <h2 class="leccion-titulo-main">{{ leccionActiva.titulo }}</h2>
+      <p class="leccion-descripcion">{{ leccionActiva.descripcion }}</p>
+
+      <button class="btn-completar" (click)="marcarCompletado()" [disabled]="leccionActiva.completada">
+        {{ leccionActiva.completada ? '✓ COMPLETADO' : 'MARCAR COMO COMPLETADO' }}
+      </button>
+    </ng-container>
+
+    <!-- ══ VISTA: LECTURA ══ -->
+    <ng-container *ngIf="leccionActiva && leccionActiva.tipo === 'lectura'">
+      <span class="tipo-badge badge-lectura">Lectura</span>
+      <h2 class="leccion-titulo-main">{{ leccionActiva.titulo }}</h2>
+
+      <div class="lectura-meta">
+        <span class="meta-item">⏱ {{ leccionActiva.duracion }}</span>
+        <span class="meta-item" *ngIf="leccionActiva.contenido">
+          📖 {{ leccionActiva.contenido.split(' ').length }} palabras
+        </span>
+      </div>
+
+      <!-- Resumen corto si existe -->
+      <p class="leccion-descripcion" *ngIf="leccionActiva.descripcion">{{ leccionActiva.descripcion }}</p>
+
+      <!-- Contenido largo (markdown → HTML seguro) -->
+      <article
+        class="lectura-contenido"
+        *ngIf="leccionActiva.contenido; else sinContenido"
+        [innerHTML]="renderContenido(leccionActiva.contenido)">
+      </article>
+
+      <ng-template #sinContenido>
+        <p class="lectura-vacia">Esta lección aún no tiene contenido publicado.</p>
+      </ng-template>
+
+      <button class="btn-completar" (click)="marcarCompletado()" [disabled]="leccionActiva.completada">
+        {{ leccionActiva.completada ? '✓ COMPLETADO' : 'MARCAR COMO LEÍDA' }}
+      </button>
+    </ng-container>
+
+    <!-- ══ VISTA: QUIZ ══ -->
+    <ng-container *ngIf="leccionActiva && leccionActiva.tipo === 'quiz'">
+      <span class="tipo-badge badge-quiz">Evaluación</span>
+
+      <h2 class="quiz-titulo">{{ leccionActiva.titulo }}</h2>
+      <p class="quiz-duracion">Duración estimada: {{ leccionActiva.duracion }}</p>
+
+      <!-- Resultado -->
+      <div class="quiz-resultado" *ngIf="quizEnviado">
+        <span class="resultado-icon" [class.aprobado]="quizAprobado">
+          {{ quizAprobado ? '🎉' : '😞' }}
+        </span>
+        <h3>{{ quizAprobado ? '¡Felicidades, aprobaste!' : 'Sigue intentando' }}</h3>
+        <p>Obtuviste <strong>{{ puntajeObtenido }}</strong> de <strong>{{ obtenerPreguntas(leccionActiva).length }}</strong> respuestas correctas.</p>
+        <button class="btn-completar" (click)="reiniciarQuiz()">Reintentar Quiz</button>
+      </div>
+
+      <!-- Preguntas -->
+      <div class="preguntas-list" *ngIf="!quizEnviado">
+        <div class="pregunta-card" *ngFor="let pregunta of obtenerPreguntas(leccionActiva); let i = index">
+          <h4 class="pregunta-texto">Pregunta {{ i + 1 }}: {{ pregunta.texto }}</h4>
+          <div class="opciones-list">
+            <label
+              class="opcion-item"
+              *ngFor="let opcion of pregunta.opciones"
+              [class.opcion-seleccionada]="respuestasUsuario[pregunta.id] === opcion"
+            >
+              <input
+                type="radio"
+                [name]="'pregunta-' + pregunta.id"
+                [value]="opcion"
+                (change)="seleccionarRespuesta(pregunta.id, opcion)"
+              />
+              {{ opcion }}
+            </label>
+          </div>
+        </div>
+
+        <button
+          class="btn-completar"
+          (click)="enviarQuiz()"
+          [disabled]="!todasRespondidas()"
+        >
+          ENVIAR RESPUESTAS
+        </button>
+      </div>
+    </ng-container>
+
+    <!-- ══ ESTADO VACÍO ══ -->
+    <div class="state-box" *ngIf="!leccionActiva">
+      <span>📖</span>
+      <p>Selecciona una lección del panel izquierdo para comenzar.</p>
+    </div>
+
+  </main>
+</div>

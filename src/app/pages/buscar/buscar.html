@@ -1,0 +1,118 @@
+<div class="page-wrapper">
+
+  <div class="page-header">
+    <h1 class="page-title">Buscador Interno</h1>
+    <p class="page-subtitle">
+      Encuentra <span class="highlight">cursos</span>,
+      <span class="highlight">lecciones</span> y
+      <span class="highlight">conceptos eléctricos</span> sin salir de LuxRay.
+    </p>
+  </div>
+
+  <div class="buscar-input-wrapper">
+    <span>🔍</span>
+    <input
+      type="text"
+      class="buscar-input"
+      placeholder="Ej: ley de ohm, cortocircuito, PLC, NOM-001, tablero..."
+      [ngModel]="query()"
+      (ngModelChange)="query.set($event)"
+      (keyup.enter)="buscarDesdeInput()"
+      aria-label="Buscar"
+    />
+    <button type="button" class="buscar-btn" (click)="buscarDesdeInput()">Buscar</button>
+  </div>
+
+  <p class="buscar-ayuda">
+    Acotado al giro eléctrico: cursos, lecciones, glosario y FAQ.
+    Si no encuentras algo fuera del dominio, no aparecerá aquí.
+  </p>
+
+  <!-- LOADING -->
+  <div class="state-box" *ngIf="loading()">
+    <div class="spinner"></div>
+    <p>Buscando "{{ query() }}"…</p>
+  </div>
+
+  <!-- EMPTY (sin query válida) -->
+  <div class="state-box" *ngIf="!loading() && (!resultado() || query().length < 2)">
+    <span>⚡</span>
+    <p>Escribe <strong>al menos 2 caracteres</strong> para iniciar la búsqueda.</p>
+  </div>
+
+  <!-- SIN RESULTADOS -->
+  <div class="state-box" *ngIf="!loading() && resultado() && resultado()!.total === 0">
+    <span>🔌</span>
+    <p>No encontramos coincidencias para "{{ query() }}" dentro del giro eléctrico.</p>
+  </div>
+
+  <!-- RESULTADOS -->
+  <div class="resultados" *ngIf="!loading() && resultado() && resultado()!.total > 0">
+    <p class="resultados-meta">
+      {{ resultado()!.total }} resultado(s) para <strong>"{{ resultado()!.query }}"</strong>
+    </p>
+
+    <!-- ══ CURSOS ══ -->
+    <section class="grupo" *ngIf="resultadoCursos.length > 0">
+      <h2 class="grupo-titulo"><i class="pi pi-book"></i> Cursos ({{ resultadoCursos.length }})</h2>
+      <div class="card-list">
+        <div class="hit-card" *ngFor="let c of resultadoCursos" (click)="irACurso(c)">
+          <span class="badge" [class]="'badge-' + c.nivelKey">{{ nivelEtiqueta(c.nivelKey) }}</span>
+          <h3>{{ c.titulo }}</h3>
+          <p class="hit-snippet" *ngIf="c.snippet" [innerHTML]="c.snippet"></p>
+          <p class="hit-desc">{{ c.descripcion }}</p>
+          <div class="hit-meta">
+            <span>👤 {{ c.instructor }}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ LECCIONES ══ -->
+    <section class="grupo" *ngIf="resultadoLecciones.length > 0">
+      <h2 class="grupo-titulo"><i class="pi pi-play-circle"></i> Lecciones ({{ resultadoLecciones.length }})</h2>
+      <div class="card-list">
+        <div class="hit-card" *ngFor="let l of resultadoLecciones" (click)="irALeccion(l)">
+          <span class="badge badge-leccion" *ngIf="l.tipo">{{ tipoLeccion(l.tipo) }}</span>
+          <h3>{{ l.titulo }}</h3>
+          <p class="hit-snippet" *ngIf="l.snippet" [innerHTML]="l.snippet"></p>
+          <p class="hit-desc" *ngIf="l.descripcion">{{ l.descripcion }}</p>
+          <div class="hit-meta">
+            <span>📚 {{ l.cursoTitulo }}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ CONCEPTOS ══ -->
+    <section class="grupo" *ngIf="resultadoConceptos.length > 0">
+      <h2 class="grupo-titulo"><i class="pi pi-bolt"></i> Conceptos del glosario ({{ resultadoConceptos.length }})</h2>
+      <div class="card-list">
+        <div class="hit-card hit-card-concepto" *ngFor="let c of resultadoConceptos">
+          <h3>{{ c.termino }}</h3>
+          <p class="hit-desc">{{ c.definicion }}</p>
+          <p class="hit-snippet" *ngIf="c.snippet" [innerHTML]="c.snippet"></p>
+          <div class="hit-meta" *ngIf="c.sinonimos.length">
+            <span>Sinónimos: {{ c.sinonimos.join(', ') }}</span>
+          </div>
+          <div class="hit-meta" *ngIf="c.temas.length">
+            <span class="chip-temas" *ngFor="let t of c.temas">#{{ t }}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ FAQ ══ -->
+    <section class="grupo" *ngIf="resultadoFaqs.length > 0">
+      <h2 class="grupo-titulo"><i class="pi pi-question-circle"></i> Preguntas frecuentes ({{ resultadoFaqs.length }})</h2>
+      <div class="card-list">
+        <div class="hit-card hit-card-faq" *ngFor="let f of resultadoFaqs" (click)="irAFaq()">
+          <span class="badge badge-faq">{{ categoriaEtiqueta(f.categoria) }}</span>
+          <h3>{{ f.pregunta }}</h3>
+          <p class="hit-snippet" *ngIf="f.snippet" [innerHTML]="f.snippet"></p>
+          <p class="hit-desc">{{ f.respuesta }}</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>

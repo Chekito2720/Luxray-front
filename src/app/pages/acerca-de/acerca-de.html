@@ -1,0 +1,133 @@
+<!-- ─────── HERO ─────── -->
+<section class="lr-hero-acerca">
+  <div class="lr-hero-bg">
+    <img src="assets/img/hero-electricidad.svg" alt="LuxRay — Electricidad profesional" loading="eager" />
+  </div>
+  <div class="lr-hero-overlay"></div>
+  <div class="lr-hero-inner lr-container">
+    <span class="lr-hero-badge"><i class="pi pi-bolt"></i> Desde 2021 formando expertos eléctricos</span>
+    <h1 class="lr-hero-title">LuxRay: Electricidad con rigor, práctica y certificación</h1>
+    <p class="lr-hero-subtitle">
+      Somos la plataforma de capacitación eléctrica líder en México. Cursos diseñados por ingenieros certificados,
+      práctica real en laboratorio y constancias con validez oficial (DC-3 STPS). Tu carrera eléctrica empieza aquí.
+    </p>
+    <div class="lr-hero-stats">
+      <div class="lr-stat"><strong>{{ cursosPublicados +' +' }}</strong><span>Cursos publicados</span></div>
+      <div class="lr-stat"><strong>{{ estudiantesActivos.toLocaleString() +' +' }}</strong><span>Estudiantes activos</span></div>
+      <div class="lr-stat"><strong>{{ tasaAprobacion }}%</strong><span>Tasa de aprobación</span></div>
+      <div class="lr-stat"><strong>{{ instructoresCertificados }} +</strong><span>Instructores expertos</span></div>
+    </div>
+    <a routerLink="/cursos" class="lr-btn-cta"><i class="pi pi-book"></i> Explorar catálogo completo</a>
+  </div>
+</section>
+
+<!-- ─────── MISIÓN / VISIÓN ─────── -->
+<section class="lr-container lr-mision-vision">
+  <article class="lr-mv-card">
+    <div class="lr-mv-icon"><i class="pi pi-compass"></i></div>
+    <h2>Misión</h2>
+    <p>Democratizar el acceso a la educación eléctrica de alto nivel en Latinoamérica, combinando rigor normativo,
+       práctica intensiva y tecnología educativa para formar profesionales que garanticen instalaciones seguras,
+       eficientes y legales.</p>
+  </article>
+  <article class="lr-mv-card">
+    <div class="lr-mv-icon"><i class="pi pi-eye"></i></div>
+    <h2>Visión 2028</h2>
+    <p>Ser el referente indiscutible de capacitación eléctrica en español: 50,000 profesionales certificados,
+       presencia en 5 países, laboratorio de innovación propio y la mayor bolsa de talento eléctrico de la región.</p>
+  </article>
+  <article class="lr-mv-card">
+    <div class="lr-mv-icon"><i class="pi pi-heart"></i></div>
+    <h2>Propósito</h2>
+    <p>Que cada instalación eléctrica en México sea diseñada, ejecutada y mantenida por manos certificadas.
+       Cero muertes por fallas eléctricas evitables. Cero sanciones por incumplimiento normativo.</p>
+  </article>
+</section>
+
+<!-- ─────── VALORES ─────── -->
+<section class="lr-container lr-valores">
+  <header class="lr-section-header">
+    <h2 class="lr-section-title">Nuestros valores inquebrantables</h2>
+    <p class="lr-section-subtitle">No son palabras en la pared: son los criterios con los que tomamos cada decisión, desde el temario hasta la atención al alumno.</p>
+  </header>
+  <div class="lr-valores-grid">
+    <article class="lr-valor-card" *ngFor="let v of valores">
+      <div class="lr-valor-icon"><i [class]="v.icono"></i></div>
+      <h3>{{ v.titulo }}</h3>
+      <p>{{ v.descripcion }}</p>
+    </article>
+  </div>
+</section>
+
+<!-- ─────── INSTRUCTORES ─────── -->
+<section class="lr-container lr-instructores">
+  <header class="lr-section-header">
+    <h2 class="lr-section-title">Conoce a tu equipo docente</h2>
+    <p class="lr-section-subtitle">Ingenieros en activo, no académicos de escritorio. Cada uno tiene proyectos reales esta semana.</p>
+  </header>
+  <div class="lr-instructores-grid">
+    <article class="lr-instructor-card" *ngFor="let ins of instructores">
+      <div class="lr-ins-img">
+        <img [src]="ins.foto" [alt]="ins.nombre" loading="lazy" />
+      </div>
+      <div class="lr-ins-body">
+        <h3>{{ ins.nombre }}</h3>
+        <p class="lr-ins-titulo">{{ ins.titulo }}</p>
+        <p class="lr-ins-exp"><i class="pi pi-briefcase"></i> {{ ins.experiencia }} de experiencia</p>
+        <div class="lr-ins-meta">
+          <span><i class="pi pi-book"></i> {{ ins.cursos }} cursos</span>
+          <span><i class="pi pi-users"></i> {{ ins.alumnos.toLocaleString() }} alumnos</span>
+        </div>
+        <div class="lr-ins-certs">
+          <p-tag *ngFor="let c of ins.certs" [value]="c" severity="info" styleClass="lr-ins-tag"></p-tag>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ─────── HITOS / TIMELINE ─────── -->
+<section class="lr-timeline-section">
+  <div class="lr-container">
+    <header class="lr-section-header">
+      <h2 class="lr-section-title">Nuestra historia en hitos</h2>
+      <p class="lr-section-subtitle">De un aula en CDMX a plataforma nacional con laboratorio de innovación propio.</p>
+    </header>
+    <div class="lr-timeline">
+      <article class="lr-timeline-item" *ngFor="let h of hitos; let i = index">
+        <div class="lr-tl-marker" [style.--i]="i"></div>
+        <div class="lr-tl-content">
+          <span class="lr-tl-year">{{ h.anio }}</span>
+          <h3>{{ h.titulo }}</h3>
+          <p>{{ h.descripcion }}</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ─────── ENTREVISTA FUNDADOR ─────── -->
+<section class="lr-container lr-fundador">
+  <header class="lr-section-header" style="margin-bottom: 2rem;">
+    <h2 class="lr-section-title">En palabras del fundador</h2>
+    <p class="lr-section-subtitle">Tres respuestas sobre por qué existe LuxRay y nuestra forma de enseñar.</p>
+  </header>
+
+  <p-accordion multiple="true" [value]="[0]">
+    <p-accordion-panel *ngFor="let p of preguntasFundador; let i = index" [value]="i">
+      <p-accordion-header>{{ p.pregunta }}</p-accordion-header>
+      <p-accordion-content>
+        <p>{{ p.respuesta }}</p>
+      </p-accordion-content>
+    </p-accordion-panel>
+  </p-accordion>
+</section>
+
+<!-- ─────── CTA FINAL ─────── -->
+<section class="lr-cta-final">
+  <div class="lr-container">
+    <h2>¿Listo para estudiar con quienes sí saben de electricidad?</h2>
+    <p>Únete a 8,000+ profesionales que ya certificaron su carrera con LuxRay.</p>
+    <a routerLink="/cursos" class="lr-btn-cta lr-btn-white"><i class="pi pi-rocket"></i> Comenzar ahora</a>
+  </div>
+</section>

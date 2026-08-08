@@ -1,0 +1,59 @@
+<div class="page-wrapper">
+
+    <div class="page-header">
+        <h1 class="page-title">Mis Cursos</h1>
+        <p class="page-subtitle">Continúa tu aprendizaje donde lo dejaste</p>
+    </div>
+
+    <!-- LOADING -->
+    <div class="state-box" *ngIf="loading">
+        <div class="spinner"></div>
+        <p>Cargando tus cursos...</p>
+    </div>
+
+    <!-- ERROR -->
+    <div class="state-box error-box" *ngIf="!loading && error">
+        <span>⚠️</span>
+        <p>{{ error }}</p>
+    </div>
+
+    <!-- CURSOS -->
+    <div class="cursos-grid" *ngIf="!loading && !error && misCursos.length > 0">
+        <div class="curso-card" *ngFor="let inscripcion of misCursos">
+            <div class="card-title-row">
+                <h3 class="card-title">{{ inscripcion.cursoTitulo || inscripcion.curso?.titulo }}</h3>
+                <span class="progress-badge">
+                    <span class="badge-icon">📈</span> {{ inscripcion.porcentaje }}%
+                </span>
+            </div>
+            <div class="progress-info">
+                <span class="progress-label">Progreso</span>
+                <span class="progress-count">
+                    {{ inscripcion.leccionesCompletadas }}/{{ inscripcion.totalLecciones }} lecciones
+                </span>
+            </div>
+            <div class="progress-bar-track">
+                <div class="progress-bar-fill" [style.width]="inscripcion.porcentaje + '%'"></div>
+            </div>
+            <p class="next-lesson">
+                Próxima lección: <strong>{{ inscripcion.proximaLeccion }}</strong>
+            </p>
+            <button class="btn-continuar" (click)="continuar(inscripcion)">CONTINUAR CURSO</button>
+        </div>
+    </div>
+
+    <!-- SIN CURSOS -->
+    <div class="state-box" *ngIf="!loading && !error && misCursos.length === 0">
+        <span>📚</span>
+        <p>Aún no tienes cursos inscritos.</p>
+        <button class="btn-ver-cursos" routerLink="/cursos">Explorar Cursos</button>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta-section" *ngIf="!loading && misCursos.length > 0">
+        <h2 class="cta-title">¿Listo para más?</h2>
+        <p class="cta-subtitle">Explora más cursos y amplía tus conocimientos</p>
+        <button class="btn-ver-cursos" routerLink="/cursos">VER MÁS CURSOS</button>
+    </div>
+
+</div>

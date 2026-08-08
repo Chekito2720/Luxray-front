@@ -1,0 +1,52 @@
+<app-legal-shell
+  tag="Preguntas Frecuentes"
+  titulo="Centro de Ayuda y FAQ"
+  actualizacion="1 de enero de 2026">
+
+  <p class="lead">
+    Respuestas rápidas a las dudas más comunes. Si no encuentras lo que buscas,
+    <a routerLink="/contacto">contáctanos directamente</a> y te respondemos en < 24h.
+  </p>
+
+  <!-- Filtros de categoría -->
+  <div class="lr-faq-filtros" role="tablist" aria-label="Filtrar preguntas por categoría">
+    <button *ngFor="let cat of categorias"
+            [class.active]="categoriaActiva === cat.id"
+            (click)="setCategoria(cat.id)"
+            role="tab"
+            [attr.aria-selected]="categoriaActiva === cat.id"
+            class="lr-faq-tab">
+      <i [class]="cat.icon"></i> {{ cat.label }}
+    </button>
+  </div>
+
+  <!-- Acordeón de preguntas -->
+  <div class="lr-faq-accordion" *ngIf="faqsFiltrados.length > 0; else sinResultados">
+    <details class="lr-faq-item" *ngFor="let faq of faqsFiltrados">
+      <summary class="lr-faq-summary" aria-expanded="false">
+        <span class="lr-faq-pregunta">{{ faq.pregunta }}</span>
+        <i class="pi pi-chevron-down lr-faq-chevron" aria-hidden="true"></i>
+      </summary>
+      <div class="lr-faq-respuesta">
+        <p [innerHTML]="faq.respuesta"></p>
+      </div>
+    </details>
+  </div>
+
+  <ng-template #sinResultados>
+    <div class="lr-faq-empty">
+      <i class="pi pi-search"></i>
+      <p>No hay preguntas en esta categoría aún.</p>
+    </div>
+  </ng-template>
+
+  <!-- CTA final -->
+  <div class="lr-faq-cta">
+    <p><strong>¿No encontraste tu respuesta?</strong></p>
+    <a routerLink="/contacto" class="lr-faq-btn">
+      <i class="pi pi-envelope"></i> Escríbenos
+    </a>
+    <span class="lr-faq-o">o chatea por <a [href]="whatsapp" target="_blank" rel="noopener">WhatsApp</a></span>
+  </div>
+
+</app-legal-shell>

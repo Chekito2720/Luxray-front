@@ -1,0 +1,172 @@
+<div class="admin-page">
+  <p-toast></p-toast>
+  <p-confirmDialog></p-confirmDialog>
+
+  <div class="page-header">
+    <h1 class="page-title">Gestión de Usuarios</h1>
+    <p class="page-subtitle">Administra los usuarios de la plataforma (baja lógica)</p>
+  </div>
+
+  <!-- Tabs Activos / Inactivos -->
+  <div class="vista-tabs">
+    <button
+      *ngFor="let v of vistas"
+      class="tab-btn"
+      [class.active]="vista() === v.value"
+      (click)="cambiarVista(v.value)">
+      <i [class]="v.icon"></i>
+      <span>{{ v.label }}</span>
+      <span class="tab-count">{{ v.value === 'activos' ? countActivos() : countInactivos() }}</span>
+    </button>
+  </div>
+
+  <div class="state-box" *ngIf="cargando()">
+    <div class="spinner"></div>
+    <p>Cargando usuarios...</p>
+  </div>
+
+  <div class="table-card" *ngIf="!cargando()">
+    <div class="table-header">
+      <h3>
+        {{ vista() === 'activos' ? 'Usuarios activos' : 'Usuarios dados de baja' }}
+        ({{ usuarios().length }})
+      </h3>
+      <button class="btn-nuevo" (click)="nuevoUsuario()" *ngIf="vista() === 'activos'">
+        <i class="pi pi-plus"></i> Nuevo usuario
+      </button>
+    </div>
+
+    <div class="table-responsive">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Usuario</th>
+            <th>Email</th>
+            <th>Rol</th>
+            <th>Registrado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let u of usuarios()" [class.inactive]="vista() === 'inactivos'">
+            <td>
+              <div class="user-cell">
+                <span class="user-avatar">{{ initials(u) }}</span>
+                <span class="user-name">{{ u.nombre }} {{ u.apellido }}</span>
+              </div>
+            </td>
+            <td>{{ u.email }}</td>
+            <td>
+              <span class="badge" [class]="'badge-' + u.rol.toLowerCase()">{{ u.rol }}</span>
+            </td>
+            <td>{{ u.creadoEn ? (u.creadoEn | date:'dd/MM/yyyy') : '-' }}</td>
+            <td>
+              <div class="acciones">
+
+                <!-- Cambiar rol (solo activos) -->
+                <button *ngIf="vista() === 'activos'"
+                        class="btn-icon" (click)="confirmarCambiarRol(u)"
+                        [title]="u.rol === 'ADMIN' ? 'Quitar admin' : 'Hacer admin'">
+                  <i [class]="u.rol === 'ADMIN' ? 'pi pi-user-minus' : 'pi pi-user-plus'"></i>
+                </button>
+
+                <!-- Editar (solo activos) -->
+                <button *ngIf="vista() === 'activos'"
+                        class="btn-icon" (click)="editarUsuario(u)" title="Editar">
+                  <i class="pi pi-pencil"></i>
+                </button>
+
+                <!-- Baja lógica (solo activos) -->
+                <button *ngIf="vista() === 'activos'"
+                        class="btn-icon warning" (click)="confirmarDesactivar(u)" title="Dar de baja">
+                  <i class="pi pi-ban"></i>
+                </button>
+
+                <!-- Reactivar (solo inactivos) -->
+                <button *ngIf="vista() === 'inactivos'"
+                        class="btn-icon success" (click)="confirmarReactivar(u)" title="Reactivar">
+                  <i class="pi pi-replay"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="state-box empty" *ngIf="usuarios().length === 0">
+      <span *ngIf="vista() === 'activos'">👥</span>
+      <span *ngIf="vista() === 'inactivos'">🗂️</span>
+      <p *ngIf="vista() === 'activos'">No hay usuarios activos. Crea el primero.</p>
+      <p *ngIf="vista() === 'inactivos'">No hay usuarios dados de baja.</p>
+    </div>
+  </div>
+
+  <!-- Modal crear/editar -->
+  <p-dialog
+    [header]="editandoId() ? 'Editar usuario' : 'Nuevo usuario'"
+    [(visible)]="modalVisible"
+    [modal]="true"
+    [style]="{ width: '560px' }"
+    [draggable]="false"
+    [resizable]="false"
+    [closeOnEscape]="true"
+    styleClass="admin-dialog">
+
+    <form [formGroup]="form" class="user-form" (ngSubmit)="guardar()">
+      <div class="form-grid">
+
+        <div class="field">
+          <label>Nombre *</label>
+          <input pInputText formControlName="nombre" maxlength="80" placeholder="Nombre" />
+          <small class="error" *ngIf="form.get('nombre')?.touched && form.get('nombre')?.invalid">
+            Mínimo 2 caracteres.
+          </small>
+        </div>
+
+        <div class="field">
+          <label>Apellido *</label>
+          <input pInputText formControlName="apellido" maxlength="80" placeholder="Apellido" />
+          <small class="error" *ngIf="form.get('apellido')?.touched && form.get('apellido')?.invalid">
+            Mínimo 2 caracteres.
+          </small>
+        </div>
+
+        <div class="field full">
+          <label>Email *</label>
+          <input pInputText type="email" formControlName="email" placeholder="usuario@correo.com" />
+          <small class="error" *ngIf="form.get('email')?.touched && form.get('email')?.invalid">
+            Email inválido.
+          </small>
+        </div>
+
+        <div class="field full">
+          <label>
+            Contraseña
+            <ng-container *ngIf="editandoId()">
+              <small class="hint">(déjala vacía para no cambiar)</small>
+            </ng-container>
+            <ng-container *ngIf="!editandoId()"> *</ng-container>
+          </label>
+          <input pInputText type="password" formControlName="password" minlength="8" maxlength="64"
+                 placeholder="Mínimo 8 caracteres" />
+          <small class="error" *ngIf="form.get('password')?.touched && form.get('password')?.invalid">
+            Mínimo 8 caracteres.
+          </small>
+        </div>
+
+        <div class="field full">
+          <label>Rol *</label>
+          <p-select [options]="roles" formControlName="rol" optionLabel="label" optionValue="value"
+                    appendTo="body" placeholder="Selecciona rol"></p-select>
+        </div>
+      </div>
+    </form>
+
+    <ng-template pTemplate="footer">
+      <button pButton label="Cancelar" class="p-button-text" (click)="modalVisible.set(false)" [disabled]="guardando()"></button>
+      <button pButton [label]="editandoId() ? 'Guardar cambios' : 'Crear usuario'"
+              icon="pi pi-check" (click)="guardar()" [loading]="guardando()"></button>
+    </ng-template>
+  </p-dialog>
+</div>

@@ -1,0 +1,90 @@
+<div class="page-wrapper">
+
+    <div class="page-header">
+        <h1 class="page-title">Cursos Disponibles</h1>
+        <p class="page-subtitle">
+            Selecciona el curso que mejor se adapte a
+            <span class="highlight">tu nivel</span> y
+            <span class="highlight">objetivos</span>
+        </p>
+    </div>
+
+    <div class="filters-bar">
+        <div class="search-local">
+            <span>🔍</span>
+            <input type="text" placeholder="Buscar cursos por nombre, nivel o tema..." [(ngModel)]="searchTerm"
+                (ngModelChange)="filtrar()" class="search-local-input" />
+        </div>
+        <div class="filter-chips">
+            <button class="chip" *ngFor="let nivel of niveles" [class.chip-active]="nivelActivoUI === nivel"
+                (click)="setNivel(nivel)">
+                {{ nivel }}
+            </button>
+        </div>
+    </div>
+
+    <!-- LOADING -->
+    <div class="state-box" *ngIf="loading">
+        <div class="spinner"></div>
+        <p>Cargando cursos...</p>
+    </div>
+
+    <!-- ERROR -->
+    <div class="state-box error-box" *ngIf="!loading && error">
+        <span>⚠️</span>
+        <p>{{ error }}</p>
+        <button class="btn-retry" (click)="cargarCursos()">Reintentar</button>
+    </div>
+
+    <!-- GRID -->
+    <div class="courses-grid" *ngIf="!loading && !error && cursosFiltrados.length > 0">
+        <div class="course-card" *ngFor="let curso of cursosFiltrados">
+            <div class="card-image">
+                <!-- Imagen real si icon es una URL -->
+                <img
+                  *ngIf="curso.icon?.startsWith('http'); else iconBlock"
+                  [src]="curso.icon"
+                  [alt]="curso.titulo"
+                  class="card-img-real"
+                  loading="lazy" />
+                <!-- Fallback: clase PrimeIcons o emoji -->
+                <ng-template #iconBlock>
+                  <div class="card-img-placeholder" [style.background]="curso.color">
+                    <span class="card-img-icon" *ngIf="curso.icon?.startsWith('pi-')">
+                      <i [class]="'pi ' + curso.icon"></i>
+                    </span>
+                    <span class="card-img-icon" *ngIf="!curso.icon?.startsWith('pi-')">
+                      {{ curso.icon }}
+                    </span>
+                  </div>
+                </ng-template>
+                <span class="badge" [class]="'badge-' + curso.nivelKey">{{ curso.nivel }}</span>
+                <span class="rating">⭐ {{ curso.rating }}</span>
+            </div>
+            <div class="card-body">
+                <h3 class="card-title">{{ curso.titulo }}</h3>
+                <p class="card-desc">{{ curso.descripcion }}</p>
+                <div class="card-meta">
+                    <span>⏱ {{ curso.semanas }} semanas</span>
+                    <span>👥 {{ curso.estudiantes | number }}</span>
+                </div>
+                <p class="card-instructor">Instructor: {{ curso.instructor }}</p>
+                @if (authService.isLoggedIn()) {
+                  <button class="btn-inscribirse" (click)="inscribirse(curso)">INSCRIBIRSE</button>
+                } @else {
+                  <button class="btn-inscribirse"
+                          (click)="router.navigate(['/auth/login'], { queryParams: { returnUrl: router.url } })">
+                    INICIAR SESIÓN PARA INSCRIBIRSE
+                  </button>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- SIN RESULTADOS -->
+    <div class="state-box" *ngIf="!loading && !error && cursosFiltrados.length === 0">
+        <span>🔌</span>
+        <p>No se encontraron cursos con ese criterio.</p>
+    </div>
+
+</div>

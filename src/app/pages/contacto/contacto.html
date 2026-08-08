@@ -1,0 +1,166 @@
+<!-- ─────── HERO PERSUASIVO ─────── -->
+<section class="lr-hero">
+  <div class="lr-hero-inner lr-container">
+    <div class="lr-hero-text">
+      <span class="lr-hero-tag"><i class="pi pi-bolt"></i> Estamos para ayudarte</span>
+      <h1 class="lr-hero-title">Hablemos de tu próximo curso de electricidad</h1>
+      <p class="lr-hero-subtitle">
+        Resolvemos todas tus dudas en menos de 24 horas. Instructores certificados, atención cercana
+        y soluciones a tu medida — residencial, comercial o industrial.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ─────── TARJETAS DE CANAL RÁPIDO ─────── -->
+<section class="lr-container lr-channels">
+  <a class="lr-channel-card lr-channel-mail" href="mailto:contacto@luxray.com">
+    <span class="lr-channel-icon"><i class="pi pi-envelope"></i></span>
+    <div>
+      <h3>Correo electrónico</h3>
+      <p>{{ Email }}</p>
+      <small>Respuesta en <strong>< 24h</strong></small>
+    </div>
+  </a>
+
+  <a class="lr-channel-card lr-channel-phone" [href]="'tel:' + Telefono.replace(' ', '')">
+    <span class="lr-channel-icon"><i class="pi pi-phone"></i></span>
+    <div>
+      <h3>Teléfono</h3>
+      <p>{{ Telefono }}</p>
+      <small>Lun–Vie · 9:00–18:00</small>
+    </div>
+  </a>
+
+  <a class="lr-channel-card lr-channel-wa" [href]="Whatsapp" target="_blank" rel="noopener noreferrer">
+    <span class="lr-channel-icon"><i class="pi pi-whatsapp"></i></span>
+    <div>
+      <h3>WhatsApp</h3>
+      <p>Chatea con nosotros</p>
+      <small>Respuesta inmediata</small>
+    </div>
+  </a>
+</section>
+
+<!-- ─────── FORMULARIO + MAPA ─────── -->
+<section class="lr-container lr-contact-grid">
+
+  <!-- FORMULARIO -->
+  <div class="lr-contact-form-wrap">
+    <div class="lr-contact-form-header">
+      <h2 class="lr-section-title" style="text-align:left">Envíanos un mensaje</h2>
+      <p class="lr-section-subtitle" style="text-align:left; margin-bottom:1.5rem">
+        Completa el formulario y un asesor te contactará para agendar tu clases de electricidad.
+      </p>
+    </div>
+
+    <!-- Estado: success -->
+    <div class="lr-success-card" *ngIf="enviado()">
+      <span class="lr-success-icon"><i class="pi pi-check-circle"></i></span>
+      <h3>¡Mensaje enviado!</h3>
+      <p>Gracias por contactar a LuxRay. Te responderemos muy pronto.</p>
+      <button pButton label="Enviar otro mensaje" severity="secondary" outlined (onClick)="nuevoMensaje()"></button>
+    </div>
+
+    <!-- Form activo -->
+    <form [formGroup]="formulario" (ngSubmit)="enviar()" class="lr-contact-form" *ngIf="!enviado()">
+
+      <div class="lr-field">
+        <label for="nombre">Nombre completo <span class="lr-req">*</span></label>
+        <input pInputText id="nombre" formControlName="nombre" placeholder="Juan Pérez" [invalid]="invalid('nombre')" />
+        <p-message severity="error" styleClass="lr-msg" [text]="f['nombre']?.errors?.['required'] ? 'El nombre es obligatorio' : 'Mínimo 2 caracteres'" *ngIf="invalid('nombre')"></p-message>
+      </div>
+
+      <div class="lr-field-row">
+        <div class="lr-field">
+          <label for="email">Correo electrónico <span class="lr-req">*</span></label>
+          <input pInputText id="email" type="email" formControlName="email" placeholder="tu@correo.com" [invalid]="invalid('email')" />
+          <p-message severity="error" styleClass="lr-msg" text="Ingresa un correo válido" *ngIf="invalid('email')"></p-message>
+        </div>
+
+        <div class="lr-field">
+          <label for="telefono">Teléfono (opcional)</label>
+          <input pInputText id="telefono" formControlName="telefono" placeholder="+52 55 1234 5678" [invalid]="invalid('telefono')" />
+          <p-message severity="error" styleClass="lr-msg" text="Solo dígitos y símbolos válidos" *ngIf="invalid('telefono')"></p-message>
+        </div>
+      </div>
+
+      <div class="lr-field">
+        <label for="interes">¿En qué te podemos ayudar? <span class="lr-req">*</span></label>
+        <p-select inputId="interes" [options]="opcionesInteres" optionLabel="label" optionValue="value" formControlName="interes" styleClass="lr-select" [invalid]="invalid('interes')"></p-select>
+      </div>
+
+      <div class="lr-field">
+        <label for="mensaje">Tu mensaje <span class="lr-req">*</span></label>
+        <textarea pInputTextarea id="mensaje" formControlName="mensaje" rows="5" placeholder="Cuéntanos qué necesitas aprender..." [invalid]="invalid('mensaje')" styleClass="lr-textarea"></textarea>
+        <p-message severity="error" styleClass="lr-msg" [text]="f['mensaje']?.errors?.['required'] ? 'El mensaje es obligatorio' : 'Entre 10 y 800 caracteres'" *ngIf="invalid('mensaje')"></p-message>
+      </div>
+
+      <p class="lr-disclaimer">
+        <i class="pi pi-shield"></i>
+        Tus datos se usarán únicamente para contactarte. Revisa nuestra
+        <a routerLink="/privacidad">Política de Privacidad</a>.
+      </p>
+
+      <button
+        pButton
+        type="submit"
+        [label]="enviando() ? 'Enviando...' : 'Enviar mensaje'"
+        icon="pi pi-send"
+        iconPos="right"
+        [loading]="enviando()"
+        [disabled]="enviando()"
+        styleClass="lr-btn-submit">
+      </button>
+
+      <p class="lr-error-block" *ngIf="errorEnvio()">{{ errorEnvio() }}</p>
+    </form>
+  </div>
+
+  <!-- SIDEBAR: datos + mapa + redes -->
+  <aside class="lr-contact-side">
+
+    <!-- Datos -->
+    <div class="lr-info-card">
+      <h3 class="lr-info-title"><i class="pi pi-map-marker"></i> Visítanos</h3>
+      <p class="lr-info-line"><strong>{{ Empresa }}</strong></p>
+      <p class="lr-info-line">{{ Direccion }}</p>
+      <p class="lr-info-line">C.P. {{ CodigoPost }}</p>
+      <div class="lr-info-divider"></div>
+      <h4 class="lr-info-sub"><i class="pi pi-clock"></i> Horario</h4>
+      <p class="lr-info-line">{{ HorarioCortado }}</p>
+      <p class="lr-info-line">{{ HorarioFinde }}</p>
+    </div>
+
+    <!-- Mapa (iframe Google Maps, CDMX centro) -->
+    <div class="lr-map-wrap">
+      <iframe
+        title="Ubicación LuxRay en Google Maps"
+        src="https://www.google.com/maps?q=Avenida+Reforma+123+Centro+CDMX&output=embed"
+        width="100%"
+        height="320"
+        style="border:0"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        allowfullscreen></iframe>
+    </div>
+
+    <!-- Redes sociales -->
+    <div class="lr-social-card">
+      <h3 class="lr-info-title"><i class="pi pi-share-alt"></i> Síguenos</h3>
+      <p class="lr-info-line">Mantente al día con tips de electricidad, consejos de seguridad y nuevos cursos.</p>
+      <div class="lr-social-grid">
+        <a *ngFor="let r of Redes"
+           [href]="r.url"
+           [attr.aria-label]="r.nombre"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="lr-social-btn"
+           [class]="'lr-social-' + r.nombre.toLowerCase()">
+          <i [class]="r.iconClass"></i>
+        </a>
+      </div>
+    </div>
+
+  </aside>
+</section>

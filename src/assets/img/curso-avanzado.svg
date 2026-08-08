@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240" viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice">
+  <rect width="400" height="240" fill="#37474f"/>
+  <g transform="translate(140,40)" fill="none" stroke="#ffffff" stroke-width="3.5">
+    <!-- Motor industrial -->
+    <circle cx="60" cy="90" r="50" />
+    <circle cx="60" cy="90" r="30" />
+    <line x1="20" y1="90" x2="100" y2="90"/>
+    <line x1="60" y1="50" x2="60" y2="130"/>
+    <line x1="32" y1="62" x2="88" y2="118"/>
+    <line x1="88" y1="62" x2="32" y2="118"/>
+    <rect x="115" y="80" width="35" height="20" fill="#fdd835" stroke="none"/>
+    <rect x="115" y="105" width="35" height="20" fill="#fdd835" stroke="none"/>
+    <rect x="-15" y="55" width="20" height="14" fill="#f59e0b" stroke="none"/>
+    <rect x="-15" y="115" width="20" height="14" fill="#f59e0b" stroke="none"/>
+  </g>
+  <text x="200" y="220" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700">Avanzado</text>
+</svg>

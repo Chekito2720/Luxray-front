@@ -1,0 +1,129 @@
+<!-- HEADER -->
+<header class="lr-dashboard-header">
+  <div class="lr-container">
+    <span class="lr-header-tag"><i class="pi pi-chart-line"></i> Panel de estadísticas</span>
+    <h1 class="lr-header-title">Tu dashboard de progreso</h1>
+    <p class="lr-header-subtitle">
+      Mide tu avance, identifica áreas de mejora y compara tu desempeño con el promedio del grupo.
+      Estudiar con datos es estudiar mejor.
+    </p>
+  </div>
+</header>
+
+<main class="lr-container lr-dashboard-main">
+
+  <!-- LOADING -->
+  <div class="lr-dash-loading" *ngIf="cargando()">
+    <div class="lr-spinner"></div>
+    <p>Cargando tus estadísticas...</p>
+  </div>
+
+  <ng-container *ngIf="!cargando()">
+
+    <!-- KPIs -->
+    <section class="lr-kpis">
+      <article class="lr-kpi-card" *ngFor="let k of kpis">
+        <span class="lr-kpi-icon" [style.background]="k.color">
+          <i [class]="k.icon"></i>
+        </span>
+        <div class="lr-kpi-body">
+          <span class="lr-kpi-value">{{ k.value }}</span>
+          <span class="lr-kpi-label">{{ k.label }}</span>
+        </div>
+        <span class="lr-kpi-delta" [class]="deltaClass(k.delta)">
+          <i class="pi" [class]="deltaArrow(k.delta)"></i>
+          {{ k.delta === 0 ? 'sin cambio' : (k.delta > 0 ? '+' : '') + k.delta + '%' }}
+        </span>
+      </article>
+    </section>
+
+    <!-- Grid 2 columnas: Inscripciones + Distribución progreso -->
+    <section class="lr-dash-grid lr-dash-grid-2">
+      <article class="lr-dash-chart-card">
+        <header class="lr-chart-header">
+          <h3>Inscripciones últimos 6 meses</h3>
+          <span class="lr-chart-badge">Tendencia</span>
+        </header>
+        <div class="lr-chart-canvas">
+          <canvas baseChart [data]="lineChartData" [options]="lineChartOptions" [type]="lineChartType"></canvas>
+        </div>
+      </article>
+
+      <article class="lr-dash-chart-card">
+        <header class="lr-chart-header">
+          <h3>Distribución por nivel</h3>
+          <span class="lr-chart-badge">Donut</span>
+        </header>
+        <div class="lr-chart-canvas lr-chart-canvas-sm">
+          <canvas baseChart [data]="doughnutChartData" [options]="doughnutChartOptions" [type]="doughnutChartType"></canvas>
+        </div>
+      </article>
+    </section>
+
+    <!-- Grid 1 columna: Lecciones por curso -->
+    <section class="lr-dash-grid">
+      <article class="lr-dash-chart-card">
+        <header class="lr-chart-header">
+          <h3>Lecciones completadas por curso</h3>
+          <span class="lr-chart-badge">Barras</span>
+        </header>
+        <div class="lr-chart-canvas">
+          <canvas baseChart [data]="barChartData" [options]="barChartOptions" [type]="barChartType"></canvas>
+        </div>
+      </article>
+    </section>
+
+    <!-- Top cursos -->
+    <section class="lr-top-cursos">
+      <header class="lr-chart-header">
+        <h3>Tus cursos activos</h3>
+        <span class="lr-chart-badge">{{ topCursos.length }} cursos</span>
+      </header>
+      <div class="table-responsive">
+        <table class="lr-top-table">
+        <thead>
+          <tr>
+            <th>Curso</th>
+            <th>Nivel</th>
+            <th class="lr-hide-sm">Inscritos</th>
+            <th>Progreso</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let c of topCursos">
+            <td class="lr-curso-titulo">{{ c.titulo }}</td>
+            <td><span class="lr-nivel-badge" [class]="'lr-nivel-' + c.nivel.toLowerCase()">{{ c.nivel }}</span></td>
+            <td class="lr-hide-sm">{{ c.inscritos | number }}</td>
+            <td>
+              <div class="lr-progress-wrap">
+                <div class="lr-progress-bar">
+                  <div class="lr-progress-fill" [style.width]="c.porcentajeCompletado + '%'"></div>
+                </div>
+                <span class="lr-progress-num">{{ c.porcentajeCompletado }}%</span>
+              </div>
+            </td>
+            <td>
+              <a class="lr-continue-btn" routerLink="/mis-cursos">
+                Continuar <i class="pi pi-arrow-right"></i>
+              </a>
+            </td>
+          </tr>
+</tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="lr-dash-cta">
+      <div>
+        <h3>¿Listo para profundizar?</h3>
+        <p>Explora más cursos para impulsar tu certificación al siguiente nivel.</p>
+      </div>
+      <a routerLink="/cursos" class="lr-dash-cta-btn">
+        Ver catálogo <i class="pi pi-arrow-right"></i>
+      </a>
+    </section>
+
+  </ng-container>
+</main>

@@ -1,0 +1,53 @@
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-header">
+            <span class="auth-icon">⚡</span>
+            <h1 class="auth-title">Iniciar Sesión</h1>
+            <p class="auth-subtitle">Accede a tu cuenta LuxRay</p>
+        </div>
+
+        <div class="auth-form">
+
+            <!-- Error general del backend -->
+            <div class="alert-error" *ngIf="errorGeneral">{{ errorGeneral }}</div>
+
+            <div class="form-group">
+                <label for="email">Correo electrónico</label>
+                <input id="email" type="email" placeholder="correo@ejemplo.com" [(ngModel)]="email" class="form-input"
+                    [class.input-error]="emailError" />
+                <span class="error-msg" *ngIf="emailError">{{ emailError }}</span>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Contraseña</label>
+                <div class="input-wrapper">
+                    <input id="password" [type]="showPassword ? 'text' : 'password'" placeholder="Tu contraseña"
+                        [(ngModel)]="password" class="form-input" [class.input-error]="passwordError" />
+                    <button type="button" class="toggle-pass" (click)="showPassword = !showPassword">
+                        {{ showPassword ? '🙈' : '👁' }}
+                    </button>
+                </div>
+                <span class="error-msg" *ngIf="passwordError">{{ passwordError }}</span>
+            </div>
+
+            <div class="form-actions-row">
+                <label class="checkbox-label">
+                    <input type="checkbox" [(ngModel)]="rememberMe" /> Recordarme
+                </label>
+                <a routerLink="/contacto" class="forgot-link">¿Olvidaste tu contraseña?</a>
+            </div>
+
+            <button class="btn-submit" (click)="onLogin()" [disabled]="loading">
+                <span *ngIf="!loading">Iniciar Sesión</span>
+                <span *ngIf="loading">Cargando...</span>
+            </button>
+
+            <div class="auth-divider"><span>o</span></div>
+
+            <div class="auth-footer">
+                ¿No tienes cuenta?
+                <a routerLink="/auth/registro" class="auth-link">Regístrate gratis</a>
+            </div>
+        </div>
+    </div>
+</div>

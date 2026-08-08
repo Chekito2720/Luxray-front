@@ -1,0 +1,142 @@
+<!-- ══════════════════════════════════════════════════════════
+     HERO PERSUASIVO
+     ══════════════════════════════════════════════════════════ -->
+<section class="hero">
+  <div class="hero-bg">
+    <img src="assets/img/hero-electricidad.svg" alt="" aria-hidden="true" />
+  </div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content lr-container">
+    <span class="hero-badge"><i class="pi pi-bolt"></i> Plataforma líder en español · 8,000+ alumnos certificados</span>
+
+    <h1 class="hero-title">
+      Conviértete en <span class="hero-highlight">electricista certificado</span>
+      y transforma tu carrera en 90 días
+    </h1>
+    <p class="hero-subtitle">
+      Cursos 100% prácticos de electricidad residencial, comercial e industrial.
+      Instructores con experiencia real en obra, constancias con validez oficial (DC-3)
+      y aprendizaje garantizado — o te devolvemos tu dinero.
+    </p>
+
+    <div class="hero-actions">
+      <button class="btn-cta-primary" (click)="verCursos()">
+        <i class="pi pi-bolt"></i> VER CURSOS DISPONIBLES
+      </button>
+      <a routerLink="/acerca-de" class="btn-secondary-hero">
+        <i class="pi pi-info-circle"></i> Conoce nuestra metodología
+      </a>
+    </div>
+
+    <ul class="hero-trust">
+      <li><i class="pi pi-shield"></i> Garantía 7 días</li>
+      <li><i class="pi pi-verified"></i> Constancia DC-3 (STPS)</li>
+      <li><i class="pi pi-credit-card"></i> MSI sin intereses</li>
+      <li><i class="pi pi-users"></i> +8,000 egresados</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════
+     PRUEBA SOCIAL — MÉTRICAS
+     ══════════════════════════════════════════════════════════ -->
+<section class="stats-strip">
+  <div class="lr-container stats-grid">
+    <div class="stat-item">
+      <span class="stat-number">+8,400</span>
+      <span class="stat-label">Alumnos activos</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number">24+</span>
+      <span class="stat-label">Cursos publicados</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number">94%</span>
+      <span class="stat-label">Tasa de aprobación</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number">12+</span>
+      <span class="stat-label">Instructores certificados</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════
+     ¿POR QUÉ LUXRAY?
+     ══════════════════════════════════════════════════════════ -->
+<section class="why-section">
+  <header class="lr-section-header">
+    <h2 class="section-title">¿Por qué aprender electricidad con LuxRay?</h2>
+    <p class="section-subtitle">La diferencia entre un curso cualquiera y una formación que realmente te emplee está aquí:</p>
+  </header>
+
+  <div class="features-grid">
+    <article class="feature-card" *ngFor="let feature of features">
+      <div class="feature-icon-wrap">
+        <i [class]="feature.iconClass"></i>
+      </div>
+      <h3>{{ feature.title }}</h3>
+      <p>{{ feature.description }}</p>
+    </article>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════
+     CURSOS DESTACADOS
+     ══════════════════════════════════════════════════════════ -->
+<section class="courses-section">
+  <header class="lr-section-header">
+    <h2 class="section-title">Comienza tu camino eléctrico hoy mismo</h2>
+    <p class="section-subtitle">Tres rutas de aprendizaje diseñadas para que avances paso a paso, desde tu primera conexión hasta supervisar instalaciones industriales.</p>
+  </header>
+
+  <div class="courses-grid">
+    <article class="course-card" *ngFor="let course of courses; let i = index">
+      <div class="course-image" [class]="'course-img-' + (i+1)">
+        <span class="course-badge">{{ course.level }}</span>
+      </div>
+      <div class="course-body">
+        <h3 class="course-title">{{ course.title }}</h3>
+        <p class="course-desc">{{ course.description }}</p>
+        <ul class="course-benefits">
+          <li *ngFor="let benefit of course.benefits"><i class="pi pi-check-circle"></i> {{ benefit }}</li>
+        </ul>
+        <div class="course-meta">
+          <span><i class="pi pi-clock"></i> {{ course.duration }}</span>
+          <span><i class="pi pi-book"></i> {{ course.lessons }} lecciones</span>
+          <span><i class="pi pi-users"></i> {{ course.students }}+ inscritos</span>
+        </div>
+        <button class="btn-course" routerLink="/cursos">
+          <i class="pi pi-arrow-right"></i> Ver Curso
+        </button>
+      </div>
+    </article>
+  </div>
+
+  <div class="courses-cta">
+    <a routerLink="/cursos" class="btn-secondary-hero">
+      <i class="pi pi-search"></i> Explorar catálogo completo
+    </a>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════
+     CTA FINAL — GARANTÍA
+     ══════════════════════════════════════════════════════════ -->
+<section class="cta-final">
+  <div class="lr-container cta-final-inner">
+    <div class="cta-final-icon">
+      <i class="pi pi-shield"></i>
+    </div>
+    <div class="cta-final-content">
+      <h2>¿Aún indeciso? Te damos 7 días para convencerte</h2>
+      <p>
+        Si después de probar nuestro curso decides que no es para ti, te reembolsamos el 100% de tu pago.
+        Sin preguntas, sin letra chica. Asume el riesgo entero LuxRay.
+      </p>
+      <a routerLink="/cursos" class="btn-cta-primary">
+        <i class="pi pi-bolt"></i> Empieza sin riesgo hoy
+      </a>
+    </div>
+  </div>
+</section>

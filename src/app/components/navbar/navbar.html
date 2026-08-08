@@ -1,0 +1,176 @@
+<!-- ── BARRA SUPERIOR ──────────────────────────────────── -->
+<nav class="lr-navbar" role="navigation" aria-label="Navegación principal">
+  <div class="lr-navbar-inner">
+
+    <a class="lr-navbar-brand" routerLink="/" aria-label="Ir al inicio LuxRay">
+      <span class="lr-navbar-bolt"><i class="pi pi-bolt"></i></span>
+      <span class="lr-navbar-brand-name">LuxRay</span>
+    </a>
+
+    <!-- Búsqueda desktop -->
+    <div class="lr-navbar-search-wrap desktop-only">
+      <div class="lr-navbar-search">
+        <i class="pi pi-search lr-navbar-search-icon"></i>
+        <input
+          type="text"
+          class="lr-navbar-search-input"
+          placeholder="Buscar cursos, lecciones, conceptos..."
+          [ngModel]="searchTerm()"
+          (ngModelChange)="onInputChange($event)"
+          (keyup.enter)="onSearch()"
+          (focus)="resultado() && searchTerm().trim().length >= 2 && dropdownAbierto.set(true)"
+          aria-label="Buscar"
+          autocomplete="off"
+        />
+      </div>
+
+      <!-- Dropdown de resultados en vivo -->
+      <div class="lr-search-dropdown" *ngIf="dropdownAbierto()">
+        <div class="lr-search-dropdown-loading" *ngIf="cargando()">Buscando…</div>
+
+        <ng-container *ngIf="!cargando() && resultado() as r">
+          <div class="lr-search-empty" *ngIf="r.total === 0">
+            Sin coincidencias para <strong>"{{ r.query }}"</strong> dentro del giro eléctrico.
+          </div>
+
+          <ng-container *ngIf="r.total > 0">
+            <!-- Cursos -->
+            <div class="lr-sd-grupo" *ngIf="r.cursos.length">
+              <div class="lr-sd-grupo-titulo"><i class="pi pi-book"></i> Cursos</div>
+              <button type="button" class="lr-sd-item" *ngFor="let c of r.cursos.slice(0, 5)" (click)="irACurso(c.id)">
+                <span class="lr-sd-badge" [class]="'lr-badge-' + c.nivelKey">{{ nivelEtiqueta(c.nivelKey) }}</span>
+                <span class="lr-sd-titulo">{{ c.titulo }}</span>
+              </button>
+            </div>
+
+            <!-- Lecciones -->
+            <div class="lr-sd-grupo" *ngIf="r.lecciones.length">
+              <div class="lr-sd-grupo-titulo"><i class="pi pi-play-circle"></i> Lecciones</div>
+              <button type="button" class="lr-sd-item" *ngFor="let l of r.lecciones.slice(0, 5)" (click)="irALeccion(l.cursoId)">
+                <span class="lr-sd-badge lr-badge-leccion" *ngIf="l.tipo">{{ tipoLeccion(l.tipo) }}</span>
+                <span class="lr-sd-titulo">{{ l.titulo }}</span>
+                <span class="lr-sd-meta">📚 {{ l.cursoTitulo }}</span>
+              </button>
+            </div>
+
+            <!-- Conceptos -->
+            <div class="lr-sd-grupo" *ngIf="r.conceptos.length">
+              <div class="lr-sd-grupo-titulo"><i class="pi pi-bolt"></i> Conceptos</div>
+              <div class="lr-sd-item lr-sd-item-concepto" *ngFor="let c of r.conceptos.slice(0, 5)">
+                <span class="lr-sd-titulo">{{ c.termino }}</span>
+                <span class="lr-sd-desc">{{ c.definicion }}</span>
+              </div>
+            </div>
+
+            <!-- FAQ -->
+            <div class="lr-sd-grupo" *ngIf="r.faqs.length">
+              <div class="lr-sd-grupo-titulo"><i class="pi pi-question-circle"></i> FAQ</div>
+              <button type="button" class="lr-sd-item" *ngFor="let f of r.faqs.slice(0, 5)" (click)="irAFaq()">
+                <span class="lr-sd-badge lr-badge-faq">{{ categoriaEtiqueta(f.categoria) }}</span>
+                <span class="lr-sd-titulo">{{ f.pregunta }}</span>
+              </button>
+            </div>
+
+            <button type="button" class="lr-sd-ver-todos" (click)="verTodosResultados()">
+              Ver los {{ r.total }} resultados completos →
+            </button>
+          </ng-container>
+        </ng-container>
+      </div>
+    </div>
+
+    <!-- Links desktop -->
+    <ul class="lr-navbar-links desktop-only">
+      <li *ngFor="let link of enlacesPrincipales()"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: link.ruta === '/' }">
+        <a [routerLink]="link.ruta">
+          <i [class]="link.icono"></i>
+          <span>{{ link.label }}</span>
+        </a>
+      </li>
+      <li class="lr-navbar-auth">
+        <ng-container *ngIf="!authState(); else logged">
+          <a routerLink="/auth/login" class="lr-btn-login">Ingresar</a>
+          <a routerLink="/auth/registro" class="lr-btn-register">Registrarse</a>
+        </ng-container>
+        <ng-template #logged>
+          <button type="button" class="lr-btn-logout" (click)="cerrarSesion()" aria-label="Cerrar sesión">
+            <i class="pi pi-sign-out"></i>
+            <span>Salir</span>
+          </button>
+        </ng-template>
+      </li>
+    </ul>
+
+    <!-- Botón hamburguesa (móvil / tablet) -->
+    <button
+      type="button"
+      class="lr-hamburger mobile-only"
+      (click)="toggleDrawer()"
+      [attr.aria-expanded]="drawerVisible()"
+      aria-controls="lr-mobile-drawer"
+      aria-label="Abrir menú de navegación">
+      <i class="pi" [class.pi-bars]="!drawerVisible()" [class.pi-times]="drawerVisible()"></i>
+    </button>
+  </div>
+</nav>
+
+<!-- ── DRAWER MÓVIL ────────────────────────────────────── -->
+<p-drawer
+  [(visible)]="drawerVisible"
+  position="left"
+  styleClass="lr-mobile-drawer">
+  <ng-template pTemplate="header">
+    <div class="lr-drawer-header">
+      <span class="lr-drawer-bolt"><i class="pi pi-bolt"></i></span>
+      <span class="lr-drawer-brand">LuxRay</span>
+    </div>
+  </ng-template>
+
+  <div class="lr-drawer-content">
+    <!-- Búsqueda en drawer -->
+    <div class="lr-drawer-search">
+      <i class="pi pi-search"></i>
+      <input
+        type="text"
+        placeholder="Buscar cursos..."
+        [ngModel]="searchTerm()"
+        (ngModelChange)="onInputChange($event)"
+        (keyup.enter)="onSearch()"
+        aria-label="Buscar" />
+    </div>
+
+    <ul class="lr-drawer-links">
+      <li *ngFor="let link of enlacesPrincipales()">
+        <button
+          type="button"
+          class="lr-drawer-link"
+          [routerLinkActive]="'active'"
+          [routerLinkActiveOptions]="{ exact: link.ruta === '/' }"
+          (click)="ir(link.ruta)">
+          <i [class]="link.icono"></i>
+          <span>{{ link.label }}</span>
+        </button>
+      </li>
+    </ul>
+
+    <div class="lr-drawer-divider"></div>
+
+    <div class="lr-drawer-auth">
+      <ng-container *ngIf="!authState(); else loggedMovil">
+        <button class="lr-btn-login-block" (click)="ir('/auth/login')">
+          <i class="pi pi-sign-in"></i> Ingresar
+        </button>
+        <button class="lr-btn-register-block" (click)="ir('/auth/registro')">
+          <i class="pi pi-user-plus"></i> Crear cuenta
+        </button>
+      </ng-container>
+      <ng-template #loggedMovil>
+        <button class="lr-btn-logout-block" (click)="cerrarSesion()">
+          <i class="pi pi-sign-out"></i> Cerrar sesión
+        </button>
+      </ng-template>
+    </div>
+  </div>
+</p-drawer>

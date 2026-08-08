@@ -1,0 +1,353 @@
+/* ─── VARIABLES ─── */
+:host {
+    --blue-primary: #1565c0;
+    --blue-dark: #0d47a1;
+    --blue-light: #e3f0ff;
+    --yellow: #fdd835;
+    --white: #ffffff;
+    --text-dark: #111111;
+    --text-muted: #666666;
+    --border: #e0e0e0;
+    --bg-page: #f5f7fa;
+    --bg-cta: #f0f0f0;
+    --radius: 6px;
+    font-family: 'Segoe UI', sans-serif;
+    display: block;
+    min-height: 100vh;
+    background: var(--bg-page);
+}
+
+/* ─── NAVBAR ─── */
+.navbar {
+    background-color: var(--blue-primary);
+    display: flex;
+    align-items: center;
+    padding: 0 2rem;
+    height: 56px;
+    gap: 1.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.brand-icon {
+    color: var(--yellow);
+    font-size: 1.4rem;
+}
+
+.brand-name {
+    color: var(--white);
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.navbar-search {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: var(--radius);
+    padding: 6px 14px;
+    gap: 8px;
+}
+
+.search-icon {
+    font-size: 0.9rem;
+}
+
+.search-input {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--white);
+    font-size: 0.9rem;
+    width: 100%;
+}
+
+.search-input::placeholder {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.navbar-links {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    gap: 2rem;
+}
+
+.navbar-links li a {
+    color: var(--white);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    opacity: 0.85;
+}
+
+.navbar-links li.active a {
+    opacity: 1;
+    border-bottom: 2px solid var(--yellow);
+    padding-bottom: 4px;
+}
+
+.navbar-links li a:hover {
+    opacity: 1;
+}
+
+/* ─── PAGE WRAPPER ─── */
+.page-wrapper {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 2.5rem 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+/* ─── HEADER ─── */
+.page-header {
+    margin-bottom: 0.2rem;
+}
+
+.page-title {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--text-dark);
+    margin: 0 0 0.3rem 0;
+}
+
+.page-subtitle {
+    font-size: 0.95rem;
+    color: var(--blue-primary);
+    margin: 0;
+}
+
+/* ─── CURSOS GRID ─── */
+.cursos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.2rem;
+}
+
+/* ─── CURSO CARD ─── */
+.curso-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.4rem 1.4rem 1.6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    transition: box-shadow 0.2s;
+}
+
+.curso-card:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+/* ─── CARD TITLE ROW ─── */
+.card-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+}
+
+.card-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin: 0;
+    line-height: 1.3;
+}
+
+.progress-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--blue-primary);
+    color: var(--white);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.badge-icon {
+    font-size: 0.8rem;
+}
+
+/* ─── PROGRESS INFO ─── */
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+}
+
+.progress-label {
+    color: var(--text-muted);
+}
+
+.progress-count {
+    color: var(--text-dark);
+    font-weight: 600;
+}
+
+/* ─── PROGRESS BAR ─── */
+.progress-bar-track {
+    height: 6px;
+    background: var(--blue-light);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.progress-bar-fill {
+    height: 100%;
+    background: var(--blue-primary);
+    border-radius: 3px;
+    transition: width 0.4s ease;
+}
+
+/* ─── NEXT LESSON ─── */
+.next-lesson {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+.next-lesson strong {
+    color: var(--blue-primary);
+    font-weight: 700;
+}
+
+/* ─── BUTTON ─── */
+.btn-continuar {
+    background: var(--blue-primary);
+    color: var(--white);
+    border: none;
+    border-radius: var(--radius);
+    padding: 12px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: background 0.2s;
+    width: 100%;
+    margin-top: 0.3rem;
+}
+
+.btn-continuar:hover {
+    background: var(--blue-dark);
+}
+
+/* ─── EMPTY STATE ─── */
+.empty-state {
+    text-align: center;
+    padding: 3rem 2rem;
+    color: #aaa;
+}
+
+.empty-state span {
+    font-size: 3rem;
+    display: block;
+    margin-bottom: 0.8rem;
+}
+
+.empty-state p {
+    font-size: 1rem;
+    margin: 0 0 1.2rem 0;
+}
+
+/* ─── CTA SECTION ─── */
+.cta-section {
+    background: var(--bg-cta);
+    border-radius: 8px;
+    text-align: center;
+    padding: 3rem 2rem;
+}
+
+.cta-title {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--text-dark);
+    margin: 0 0 0.5rem 0;
+}
+
+.cta-subtitle {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    margin: 0 0 1.5rem 0;
+}
+
+.btn-ver-cursos {
+    background: transparent;
+    color: var(--text-dark);
+    border: 1.5px solid #aaa;
+    border-radius: var(--radius);
+    padding: 10px 28px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+}
+
+.btn-ver-cursos:hover {
+    border-color: var(--blue-primary);
+    color: var(--blue-primary);
+}
+
+.btn-ver-cursos.outline {
+    margin-top: 0.5rem;
+}
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 992px) {
+    .page-wrapper {
+        padding: 2rem 1.5rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .navbar {
+        flex-wrap: wrap;
+        height: auto;
+        padding: 0.8rem 1rem;
+        gap: 0.8rem;
+    }
+
+    .navbar-links {
+        gap: 1rem;
+    }
+
+    .cursos-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .page-wrapper {
+        padding: 1.5rem 1rem;
+    }
+
+    .page-title { font-size: 1.5rem; }
+    .page-subtitle { font-size: 0.85rem; }
+}
+
+@media (max-width: 560px) {
+    .card-title-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.4rem;
+    }
+    .progress-badge { font-size: 0.72rem; }
+    .progress-info { font-size: 0.8rem; }
+}

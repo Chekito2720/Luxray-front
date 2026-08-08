@@ -1,0 +1,132 @@
+:host { display: block; }
+
+.lr-legal {
+  background: #fff;
+  min-height: 60vh;
+}
+
+.lr-legal-header {
+  background: linear-gradient(135deg, var(--lr-blue-primary) 0%, var(--lr-blue-dark) 100%);
+  color: #fff;
+  padding: 3.5rem 0 3rem;
+}
+.lr-container { max-width: 880px; padding: 0 1.25rem; margin: 0 auto; }
+
+.lr-legal-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(253, 216, 53, 0.16);
+  color: var(--lr-yellow-bolt);
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 1rem;
+}
+.lr-legal-title {
+  color: #fff;
+  font-size: 2.4rem;
+  font-weight: 800;
+  margin: 0 0 0.5rem;
+}
+.lr-legal-meta {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+/* ── Body ── */
+.lr-legal-body {
+  padding: 3rem 1.25rem 4rem;
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--lr-gray-700);
+}
+
+.lr-legal-body ::ng-deep h2 {
+  font-size: 1.45rem;
+  color: var(--lr-gray-900);
+  margin: 2.5rem 0 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--lr-gray-100);
+}
+.lr-legal-body ::ng-deep h2::before {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 1.1em;
+  background: var(--lr-yellow-bolt);
+  margin-right: 0.5rem;
+  vertical-align: -2px;
+  border-radius: 2px;
+}
+.lr-legal-body ::ng-deep h3 {
+  font-size: 1.1rem;
+  color: var(--lr-gray-900);
+  margin: 1.5rem 0 0.6rem;
+  font-weight: 700;
+}
+.lr-legal-body ::ng-deep p {
+  margin: 0 0 1rem;
+}
+.lr-legal-body ::ng-deep ul {
+  margin: 0 0 1.25rem;
+  padding-left: 1.5rem;
+  list-style: disc;
+}
+.lr-legal-body ::ng-deep li { margin-bottom: 0.5rem; }
+.lr-legal-body ::ng-deep strong { color: var(--lr-gray-900); }
+.lr-legal-body ::ng-deep a {
+  color: var(--lr-blue-primary);
+  font-weight: 600;
+  text-decoration: underline;
+}
+.lr-legal-body ::ng-deep a:hover { color: var(--lr-blue-dark); }
+.lr-legal-body ::ng-deep .lead {
+  font-size: 1.08rem;
+  color: var(--lr-gray-900);
+  font-weight: 600;
+  background: var(--lr-gray-50);
+  padding: 1rem 1.25rem;
+  border-left: 4px solid var(--lr-blue-primary);
+  border-radius: 6px;
+  margin-bottom: 1.5rem;
+}
+
+.lr-legal-nav {
+  margin-top: 3rem;
+  padding: 1.5rem 1.75rem;
+  background: var(--lr-gray-50);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.lr-legal-nav p {
+  margin: 0;
+  font-weight: 600;
+  color: var(--lr-gray-700);
+}
+.lr-legal-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.5rem;
+  background: var(--lr-blue-primary);
+  color: #fff !important;
+  border-radius: 999px;
+  font-weight: 600;
+  text-decoration: none !important;
+  transition: background var(--lr-transition);
+}
+.lr-legal-cta:hover { background: var(--lr-blue-dark); }
+
+@media (max-width: 600px) {
+  .lr-legal-title { font-size: 1.85rem; }
+  .lr-legal-nav { flex-direction: column; align-items: flex-start; }
+}
