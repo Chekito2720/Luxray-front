@@ -5,7 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const apiUrl = process.env.API_URL || 'https://luxraydep-copy-copy-production.up.railway.app/api';
+const apiUrl = process.env.API_URL || 'https://luxraydep-copy-copy-copy-production.up.railway.app/api';
 const envPath = path.resolve(__dirname, '../src/environments/environment.prod.ts');
 
 const content = `export const environment = {
