@@ -5,7 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const apiUrl = process.env.API_URL || '/api';
+const apiUrl = process.env.API_URL || 'https://luxraydep-copy-production.up.railway.app/api';
 const envPath = path.resolve(__dirname, '../src/environments/environment.prod.ts');
 
 const content = `export const environment = {
@@ -15,7 +15,8 @@ const content = `export const environment = {
     auth:      '${apiUrl.replace(/'/g, "\\'")}/auth',
     cursos:    '${apiUrl.replace(/'/g, "\\'")}/cursos',
     usuarios:  '${apiUrl.replace(/'/g, "\\'")}/auth',
-    analytics: '${apiUrl.replace(/'/g, "\\'")}/analytics'
+    analytics: '${apiUrl.replace(/'/g, "\\'")}/analytics',
+    busqueda:  '${apiUrl.replace(/'/g, "\\'")}/search'
   }
 };
 `;
