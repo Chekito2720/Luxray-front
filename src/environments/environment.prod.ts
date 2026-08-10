@@ -1,13 +1,11 @@
 export const environment = {
   production: true,
-  // En Vercel / Railway reemplazar por la URL real del gateway
-  // Reemplazar por la URL real del gateway Railway (ej. https://luxray-backend.railway.app)
-  apiUrl: 'https://TU-GATEWAY-RAILWAY.api',
+  apiUrl: 'https://luxraydep-copy-production.up.railway.app/api',
   services: {
-    auth:      'https://TU-GATEWAY-RAILWAY/api/auth',
-    cursos:    'https://TU-GATEWAY-RAILWAY/api/cursos',
-    usuarios:  'https://TU-GATEWAY-RAILWAY/api/auth',
-    analytics: 'https://TU-GATEWAY-RAILWAY/api/analytics',
-    busqueda:  'https://TU-GATEWAY-RAILWAY/api/search'
+    auth:      'https://luxraydep-copy-production.up.railway.app/api/auth',
+    cursos:    'https://luxraydep-copy-production.up.railway.app/api/cursos',
+    usuarios:  'https://luxraydep-copy-production.up.railway.app/api/auth',
+    analytics: 'https://luxraydep-copy-production.up.railway.app/api/analytics',
+    busqueda:  'https://luxraydep-copy-production.up.railway.app/api/search'
   }
 };
