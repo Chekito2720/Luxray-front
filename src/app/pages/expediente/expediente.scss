@@ -1,0 +1,175 @@
+.expediente-page {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+.page-header {
+  margin-bottom: 20px;
+
+  h1 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.6rem;
+    margin: 0 0 6px;
+
+    i { color: #f5b301; }
+  }
+
+  p { margin: 0; color: #6b7280; }
+
+  .resumen {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+
+    .kpi {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 10px 18px;
+      display: flex;
+      flex-direction: column;
+      min-width: 120px;
+
+      strong { font-size: 1.3rem; }
+      span { font-size: 0.75rem; color: #6b7280; }
+
+      &.ok strong { color: #2e7d32; }
+    }
+  }
+}
+
+.cargando {
+  text-align: center;
+  padding: 48px 0;
+  color: #6b7280;
+}
+
+.vacio {
+  text-align: center;
+  padding: 40px 0;
+  color: #9ca3af;
+
+  i { font-size: 2rem; display: block; margin-bottom: 8px; }
+  p { margin: 0 0 4px; }
+  .sub { font-size: 0.85rem; max-width: 420px; margin: 0 auto; }
+}
+
+/* ── Grupos por curso ── */
+.grupo-curso {
+  margin-bottom: 26px;
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.1rem;
+    margin: 0 0 10px;
+
+    i { color: #f5b301; font-size: 1rem; }
+  }
+}
+
+.lista-evidencias {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  li {
+    display: flex;
+    gap: 14px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 12px;
+    align-items: flex-start;
+  }
+}
+
+.mini-thumb {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0f172a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  &.video i { color: #fdd835; }
+}
+
+.datos {
+  flex: 1;
+  min-width: 0;
+
+  .leccion { margin: 0; font-weight: 700; }
+  .meta { margin: 2px 0 0; font-size: 0.78rem; color: #9ca3af; }
+}
+
+.retroalimentacion {
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: #fffbeb;
+  border-left: 3px solid #f5b301;
+  border-radius: 6px;
+
+  .retro-titulo {
+    margin: 0 0 4px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #92600a;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .retro-texto { margin: 0; font-size: 0.88rem; color: #374151; }
+  .retro-fecha { margin: 4px 0 0; font-size: 0.7rem; color: #b45309; }
+}
+
+.sin-retro {
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  color: #b28704;
+  font-style: italic;
+}
+
+.lado {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+
+  .abrir {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.78rem;
+    color: #1d4ed8;
+    text-decoration: none;
+
+    &:hover { text-decoration: underline; }
+  }
+}
+
+/* ── Badges de estado ── */
+.estado {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+
+  &.PENDIENTE { background: #fff4d6; color: #b28704; }
+  &.APROBADA  { background: #e3f6e8; color: #2e7d32; }
+  &.RECHAZADA { background: #fde8e8; color: #c62828; }
+}

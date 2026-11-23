@@ -5,7 +5,15 @@
 const fs = require('fs');
 const path = require('path');
 
-const apiUrl = process.env.API_URL || 'https://luxraydep-copy-copy-copy-production.up.railway.app/api';
+// set-env.js : genera environment.prod.ts inyectando API_URL.
+// Acepta URL absoluta (https://host/api) o relativa (/api) para que el
+// Nginx del contenedor sirva la app en cualquier máquina/IP sin recompilar.
+
+// Docker/Nginx puede usar /api; en Vercel hay que definir la URL absoluta de Render.
+let apiUrl = process.env.API_URL || '/api';
+if (!/^(\/|https?:\/\/)/.test(apiUrl)) {
+  apiUrl = 'https://' + apiUrl;
+}
 const envPath = path.resolve(__dirname, '../src/environments/environment.prod.ts');
 
 const content = `export const environment = {

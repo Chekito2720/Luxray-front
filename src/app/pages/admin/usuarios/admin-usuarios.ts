@@ -48,8 +48,9 @@ export class AdminUsuariosComponent implements OnInit {
   editandoActual = signal<UsuarioAdmin | null>(null);
 
   readonly roles: { label: string; value: string }[] = [
-    { label: 'Usuario', value: 'USER'  },
-    { label: 'Admin',   value: 'ADMIN' }
+    { label: 'Usuario',   value: 'USER'     },
+    { label: 'Profesor',  value: 'PROFESOR' },
+    { label: 'Admin',     value: 'ADMIN'    }
   ];
 
   form = this.fb.group({

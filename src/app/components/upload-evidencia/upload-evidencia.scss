@@ -1,0 +1,222 @@
+.evidencia-panel {
+  margin: 1.5rem 0;
+  padding: 1.25rem;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f0f7ff 0%, #e8f2ec 100%);
+  border: 1px solid #cfe3f5;
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  .evidencia-header {
+    margin-bottom: 1rem;
+
+    h3 {
+      margin: 0 0 0.35rem;
+      font-size: 1.05rem;
+      color: #1a3c5e;
+    }
+
+    p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: #4a6b87;
+    }
+  }
+}
+
+.evidencia-acciones {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+/* ── Cámara dentro de la app ── */
+.camara-view {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #000;
+
+  .cam-video {
+    display: block;
+    width: 100%;
+    max-height: 60vh;
+    object-fit: cover;
+  }
+
+  .cam-controles {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    gap: 2.5rem;
+    padding: 1rem;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.55));
+  }
+
+  .cam-btn {
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &.capturar {
+      width: 62px;
+      height: 62px;
+      font-size: 1.6rem;
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.35);
+    }
+
+    &.cerrar {
+      width: 44px;
+      height: 44px;
+      font-size: 1.1rem;
+      background: rgba(255, 255, 255, 0.25);
+      align-self: center;
+    }
+  }
+}
+
+.btn-evidencia {
+  flex: 1;
+  min-width: 100px;
+  padding: 0.7rem 0.5rem;
+  border: none;
+  border-radius: 10px;
+  background: #1a6bb0;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+
+  span { font-size: 1.3rem; }
+
+  &:hover { background: #155a96; }
+  &:disabled { opacity: 0.5; }
+}
+
+.evidencia-progreso {
+  margin-top: 0.5rem;
+
+  .barra {
+    height: 10px;
+    border-radius: 6px;
+    background: #d9e6f2;
+    overflow: hidden;
+  }
+
+  .barra-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #34a853, #4caf50);
+    transition: width 0.2s ease;
+  }
+
+  .estado {
+    margin: 0.4rem 0 0;
+    font-size: 0.8rem;
+    color: #33566f;
+    text-align: center;
+  }
+}
+
+.evidencia-ok {
+  margin: 0.6rem 0 0;
+  color: #2e7d32;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.evidencia-error {
+  margin: 0.6rem 0 0;
+  color: #c62828;
+  font-size: 0.85rem;
+}
+
+.evidencia-lista {
+  margin-top: 1rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  h4 {
+    margin: 0 0 0.5rem;
+    font-size: 0.85rem;
+    color: #1a3c5e;
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.45rem 0.6rem;
+    background: rgba(255, 255, 255, 0.75);
+    border-radius: 8px;
+    font-size: 0.78rem;
+    min-width: 0;
+
+    .evid-fila {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+
+    .icono { font-size: 1rem; flex-shrink: 0; }
+    // min-width: 0 es clave: sin él, una palabra larga ignora el ellipsis y rompe el layout
+    .nombre {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #2c4a63;
+    }
+    .tamano { color: #6b8ba4; flex-shrink: 0; }
+
+    // Retroalimentación del profesor sobre la práctica
+    .retroalimentacion {
+      margin: 0;
+      padding: 0.35rem 0.5rem;
+      border-left: 3px solid #f5b301;
+      border-radius: 6px;
+      background: #fffbeb;
+      color: #374151;
+      font-size: 0.74rem;
+      line-height: 1.35;
+
+      .retro-icono { margin-right: 0.25rem; }
+    }
+
+    .estado-pill {
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      flex-shrink: 0;
+
+      &.COMPLETADA { background: #e3f6e8; color: #2e7d32; }
+      &.PENDIENTE  { background: #fff4d6; color: #b28704; }
+      &.APROBADA   { background: #e3f6e8; color: #2e7d32; }
+      &.RECHAZADA  { background: #fde8e8; color: #c62828; }
+    }
+  }
+}

@@ -1,0 +1,58 @@
+<div class="evidencia-panel" *ngIf="esMovil">
+  <div class="evidencia-header">
+    <h3>📱 Evidencia de práctica</h3>
+    <p>Sube una foto o video demostrando la práctica de «{{ leccionTitulo }}» para validar tu aprendizaje.</p>
+  </div>
+
+  <!-- Cámara dentro de la app (getUserMedia) -->
+  <div class="camara-view" *ngIf="camaraAbierta">
+    <video #videoCamara autoplay playsinline [muted]="true" class="cam-video"></video>
+    <div class="cam-controles">
+      <button class="cam-btn cerrar" (click)="cerrarCamara()" aria-label="Cancelar">✕</button>
+      <button class="cam-btn capturar" (click)="capturarFoto()" aria-label="Capturar">📸</button>
+    </div>
+  </div>
+
+  <!-- Acciones -->
+  <div class="evidencia-acciones" *ngIf="!subiendo && !camaraAbierta">
+    <button class="btn-evidencia" (click)="tomarFoto()" [disabled]="subiendo">
+      <span>📷</span> Tomar foto
+    </button>
+    <button class="btn-evidencia" (click)="elegirDeGaleria()" [disabled]="subiendo">
+      <span>🖼️</span> Galería
+    </button>
+    <!-- Respaldo: el selector del sistema (cámara como opción directa) -->
+    <input #fileFoto    type="file" accept="image/*" capture="environment" hidden (change)="abrirSelectorArchivo($event)" />
+    <input #fileGaleria type="file" accept="image/*,video/*" hidden (change)="abrirSelectorArchivo($event)" />
+  </div>
+
+  <!-- Progreso -->
+  <div class="evidencia-progreso" *ngIf="subiendo">
+    <div class="barra">
+      <div class="barra-fill" [style.width.%]="progreso"></div>
+    </div>
+    <p class="estado">{{ estadoTexto }} <strong>{{ progreso }}%</strong></p>
+  </div>
+
+  <!-- Éxito / error -->
+  <p class="evidencia-ok" *ngIf="!subiendo && estadoTexto && !error">✅ {{ estadoTexto }}</p>
+  <p class="evidencia-error" *ngIf="error">⚠️ {{ error }}</p>
+
+  <!-- Historial de evidencias subidas -->
+  <div class="evidencia-lista" *ngIf="listaEvidencias.length > 0">
+    <h4>Evidencias registradas</h4>
+    <ul>
+      <li *ngFor="let e of listaEvidencias">
+        <div class="evid-fila">
+          <span class="icono">{{ iconoDe(e.contentType) }}</span>
+          <span class="nombre">{{ e.nombreArchivo }}</span>
+          <span class="tamano">{{ formatearTamano(e.tamanoBytes) }}</span>
+          <span class="estado-pill {{ e.estado }}">{{ estadoEtiqueta(e.estado) }}</span>
+        </div>
+        <p class="retroalimentacion" *ngIf="e.retroalimentacion">
+          <span class="retro-icono">💬</span> {{ e.retroalimentacion }}
+        </p>
+      </li>
+    </ul>
+  </div>
+</div>

@@ -4,6 +4,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { RouterModule, ActivatedRoute } from '@angular/router';
 import { CursosService } from '../../services/cursos.service';
+import { UploadEvidenciaComponent } from '../../components/upload-evidencia/upload-evidencia';
 
 export interface Pregunta {
   id: string;
@@ -33,7 +34,7 @@ export interface Seccion {
 @Component({
   selector: 'app-detalle-curso',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, UploadEvidenciaComponent],
   templateUrl: './detalle-curso.html',
   styleUrls: ['./detalle-curso.scss']
 })

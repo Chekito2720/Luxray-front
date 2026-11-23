@@ -1,0 +1,121 @@
+<section class="revisiones-page">
+  <header class="page-header">
+    <h1><i class="pi pi-verify"></i> Revisión de prácticas</h1>
+    <p>Revisa las evidencias que tus alumnos subieron desde la app móvil.
+       Aprueba para marcar la práctica como completada o rechaza con retroalimentación.</p>
+  </header>
+
+  <!-- Filtros por estado -->
+  <nav class="filtros">
+    <button *ngFor="let p of pestanas"
+            class="filtro-btn"
+            [class.activo]="filtro() === p.value"
+            (click)="cambiarFiltro(p.value)">
+      <i [class]="p.icon"></i> {{ p.label }}
+    </button>
+  </nav>
+
+  <!-- Cargando -->
+  <div class="cargando" *ngIf="cargando()">
+    <i class="pi pi-spin pi-spinner"></i> Cargando evidencias…
+  </div>
+
+  <!-- Lista de evidencias -->
+  <div class="grid-evidencias" *ngIf="!cargando()">
+    <article class="card-evidencia" *ngFor="let e of evidencias()">
+      <div class="thumb" [class.video]="!esImagen(e.contentType)">
+        <img *ngIf="esImagen(e.contentType)" [src]="e.url" [alt]="e.nombreArchivo" loading="lazy" />
+        <i *ngIf="!esImagen(e.contentType)" class="pi pi-video"></i>
+      </div>
+
+      <div class="info">
+        <div class="fila-alumno">
+          <i class="pi pi-user"></i>
+          <strong>{{ nombreDe(e.usuarioId) }}</strong>
+        </div>
+        <div class="fila-curso">
+          <span class="curso">{{ e.cursoTitulo }}</span>
+          <span class="sep">›</span>
+          <span class="leccion">{{ e.leccionTitulo }}</span>
+        </div>
+        <div class="fila-meta">
+          <span>{{ formatearFecha(e.creadoEn) }}</span>
+          <span>·</span>
+          <span>{{ formatearTamano(e.tamanoBytes) }}</span>
+        </div>
+
+        <blockquote class="retro-previa" *ngIf="e.retroalimentacion">
+          <i class="pi pi-comment"></i> “{{ e.retroalimentacion }}”
+        </blockquote>
+      </div>
+
+      <div class="acciones">
+        <span class="estado {{ e.estado }}">{{ e.estado }}</span>
+        <button pButton label="Revisar" icon="pi pi-eye"
+                [outlined]="e.estado !== 'PENDIENTE'"
+                size="small"
+                (click)="abrirRevision(e)"></button>
+      </div>
+    </article>
+
+    <div class="vacio" *ngIf="evidencias().length === 0">
+      <i class="pi pi-check-square"></i>
+      <p>No hay evidencias {{ filtro() === 'TODAS' ? '' : filtro() === 'PENDIENTE' ? 'pendientes de revisión' : 'con estado ' + filtro() }}.</p>
+    </div>
+  </div>
+
+  <!-- Diálogo de revisión -->
+  <p-dialog [visible]="revisando() !== null"
+            (onHide)="cerrarRevision()"
+            [modal]="true"
+            [style]="{ width: 'min(640px, 94vw)' }"
+            header="Revisión de práctica"
+            [draggable]="false"
+            [resizable]="false">
+    <ng-container *ngIf="revisando() as e">
+      <div class="rev-body">
+        <div class="rev-meta">
+          <p class="alumno"><i class="pi pi-user"></i> {{ nombreDe(e.usuarioId) }}</p>
+          <p class="curso-leccion">{{ e.cursoTitulo }} › {{ e.leccionTitulo }}</p>
+          <p class="fecha">{{ formatearFecha(e.creadoEn) }} · {{ formatearTamano(e.tamanoBytes) }}</p>
+        </div>
+
+        <div class="rev-preview" *ngIf="esImagen(e.contentType)">
+          <img [src]="e.url" [alt]="e.nombreArchivo" />
+        </div>
+        <div class="rev-preview video" *ngIf="!esImagen(e.contentType)">
+          <i class="pi pi-video"></i>
+          <p>Video de práctica ({{ e.contentType }})</p>
+          <a [href]="e.url" target="_blank" rel="noopener">Abrir en pestaña nueva</a>
+        </div>
+
+        <label class="rev-label" for="retro">
+          Retroalimentación para el alumno
+          <span class="req">(obligatoria al rechazar)</span>
+        </label>
+        <textarea id="retro"
+                  [(ngModel)]="retroInput"
+                  rows="4"
+                  maxlength="2000"
+                  placeholder="Ej: La instalación del tablero es correcta, pero revisa la conexión a tierra…"></textarea>
+        <p class="rev-hint">La retroalimentación queda guardada en el expediente del alumno para futuras consultas.</p>
+      </div>
+    </ng-container>
+
+    <!-- El pie DEBE ser hijo directo de <p-dialog>: PrimeNG busca el footer
+         con @ContentChildren(..., { descendants: false }), por lo que dentro de
+         un <ng-container *ngIf> nunca lo encuentra y los botones no se ven. -->
+    <ng-template pTemplate="footer">
+      <div class="rev-footer">
+        <button pButton label="Cancelar" icon="pi pi-times" [text]="true" (click)="cerrarRevision()"></button>
+        <button pButton label="Rechazar" icon="pi pi-times-circle"
+                severity="danger" [outlined]="true"
+                [disabled]="guardando"
+                (click)="enviar('RECHAZADA')"></button>
+        <button pButton label="Aprobar práctica" icon="pi pi-check-circle"
+                [disabled]="guardando"
+                (click)="enviar('APROBADA')"></button>
+      </div>
+    </ng-template>
+  </p-dialog>
+</section>

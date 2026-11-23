@@ -186,6 +186,13 @@
       </div>
     </ng-container>
 
+    <!-- ══ EVIDENCIA DE PRÁCTICA (solo móvil: PWA o app nativa) ══ -->
+    <app-upload-evidencia
+      *ngIf="leccionActiva"
+      [leccionId]="leccionActiva.id"
+      [leccionTitulo]="leccionActiva.titulo">
+    </app-upload-evidencia>
+
     <!-- ══ ESTADO VACÍO ══ -->
     <div class="state-box" *ngIf="!leccionActiva">
       <span>📖</span>

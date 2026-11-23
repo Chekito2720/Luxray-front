@@ -36,6 +36,23 @@ ng build
 
 This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
 
+## Despliegue en Vercel
+
+El proyecto se publica como una PWA estática. El archivo `vercel.json` ya define el build, la salida y los rewrites de la SPA.
+
+- **Install Command:** `npm ci`
+- **Build Command:** `npm run build:prod`
+- **Output Directory:** `dist/frontend-web/browser`
+- **Node.js:** 22
+
+Configura `API_URL` para Production y Preview con la URL pública del gateway, sin barra final:
+
+```text
+API_URL=https://tu-backend.onrender.com/api
+```
+
+`scripts/set-env.js` incorpora esa URL durante el build. No uses `/api` en Vercel: esa variante relativa está reservada para Docker/Nginx. Después de cambiar la variable, crea un nuevo deployment.
+
 ## Running unit tests
 
 To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:

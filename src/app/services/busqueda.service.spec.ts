@@ -4,7 +4,6 @@ import { provideHttpClient } from '@angular/common/http';
 
 import { BusquedaService } from './busqueda.service';
 import { environment } from '../../environments/environment';
-import { ApiResponse, BusquedaResponse } from '../models/curso.model';
 
 describe('BusquedaService', () => {
   beforeEach(() => {
@@ -23,27 +22,32 @@ describe('BusquedaService', () => {
     }
   ));
 
-  it('llama a GET /cursos/buscar?q= para queries válidas', inject(
+  it('llama a GET /search?q= para queries válidas', inject(
     [BusquedaService, HttpTestingController],
     (svc: BusquedaService, httpMock: HttpTestingController) => {
-      const esperado: BusquedaResponse = {
-        query: 'ohm',
-        total: 1,
-        cursos: [],
-        lecciones: [],
-        conceptos: [
-          {
-            termino: 'Resistencia eléctrica',
-            definicion: 'Oposición al paso de la corriente, medida en ohms (Ω).',
-            sinonimos: ['ohm'],
-            temas: ['ley de ohm'],
-            snippet: ''
-          }
-        ],
-        faqs: []
-      };
-      const apiResp: ApiResponse<BusquedaResponse> = {
-        data: esperado,
+      const apiResp = {
+        data: {
+          query: 'ohm',
+          total: 1,
+          page: 0,
+          size: 10,
+          cursos: [],
+          lecciones: [],
+          conceptos: [
+            {
+              id: 'concepto-1',
+              score: 1,
+              source: {
+                termino: 'Resistencia eléctrica',
+                definicion: 'Oposición al paso de la corriente, medida en ohms (Ω).',
+                sinonimos: ['ohm'],
+                temas: ['ley de ohm'],
+                snippet: ''
+              }
+            }
+          ],
+          faqs: []
+        },
         message: 'ok',
         success: true
       };
@@ -53,7 +57,7 @@ describe('BusquedaService', () => {
         expect(r.conceptos[0].termino).toBe('Resistencia eléctrica');
       });
 
-      const req = httpMock.expectOne(`${environment.services.cursos}/buscar?q=ohm`);
+      const req = httpMock.expectOne(`${environment.services.busqueda}?q=ohm`);
       expect(req.request.method).toBe('GET');
       req.flush(apiResp);
       httpMock.verify();

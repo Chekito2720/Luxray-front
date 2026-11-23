@@ -64,13 +64,21 @@ export class NavbarComponent implements OnDestroy {
     if (this.auth.isAdmin()) {
       return [
         ...base,
-        { label: 'Dashboard', ruta: '/admin/dashboard', icono: 'pi pi-chart-line', requiereAuth: true }
+        { label: 'Dashboard',  ruta: '/admin/dashboard', icono: 'pi pi-chart-line', requiereAuth: true },
+        { label: 'Revisión',   ruta: '/revisiones',      icono: 'pi pi-verify',    requiereAuth: true }
+      ];
+    }
+    if (this.auth.isProfesor()) {
+      return [
+        ...base,
+        { label: 'Revisión docente', ruta: '/revisiones', icono: 'pi pi-verify', requiereAuth: true }
       ];
     }
     return [
       ...base,
-      { label: 'Mis Cursos', ruta: '/mis-cursos', icono: 'pi pi-user', requiereAuth: true },
-      { label: 'Dashboard',  ruta: '/dashboard',    icono: 'pi pi-chart-line', requiereAuth: true }
+      { label: 'Mis Cursos',  ruta: '/mis-cursos', icono: 'pi pi-user',   requiereAuth: true },
+      { label: 'Dashboard',   ruta: '/dashboard',  icono: 'pi pi-chart-line', requiereAuth: true },
+      { label: 'Expediente',  ruta: '/expediente', icono: 'pi pi-folder-open', requiereAuth: true }
     ];
   });
 

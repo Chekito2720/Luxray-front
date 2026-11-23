@@ -1,0 +1,71 @@
+<section class="expediente-page">
+  <header class="page-header">
+    <h1><i class="pi pi-folder-open"></i> Mi expediente de prácticas</h1>
+    <p>Historial completo de las evidencias que has subido, con el estado de la
+       revisión del profesor y su retroalimentación.</p>
+
+    <div class="resumen" *ngIf="!cargando()">
+      <div class="kpi">
+        <strong>{{ total() }}</strong>
+        <span>Evidencias subidas</span>
+      </div>
+      <div class="kpi ok">
+        <strong>{{ aprobadas() }}</strong>
+        <span>Prácticas completadas</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="cargando" *ngIf="cargando()">
+    <i class="pi pi-spin pi-spinner"></i> Cargando expediente…
+  </div>
+
+  <ng-container *ngIf="!cargando()">
+    <div class="vacio" *ngIf="grupos().length === 0">
+      <i class="pi pi-camera"></i>
+      <p>Aún no has subido evidencias de práctica.</p>
+      <p class="sub">Entra a un curso desde tu teléfono: en cada lección verás el panel
+         “Evidencia de práctica” para tomar la foto de tu trabajo.</p>
+    </div>
+
+    <div class="grupo-curso" *ngFor="let g of grupos()">
+      <h2>
+        <i class="pi pi-book"></i>
+        {{ g.cursoTitulo }}
+      </h2>
+
+      <ul class="lista-evidencias">
+        <li *ngFor="let e of g.evidencias">
+          <div class="mini-thumb" [class.video]="!esImagen(e.contentType)">
+            <img *ngIf="esImagen(e.contentType)" [src]="e.url" [alt]="e.nombreArchivo" loading="lazy" />
+            <i *ngIf="!esImagen(e.contentType)" class="pi pi-video"></i>
+          </div>
+
+          <div class="datos">
+            <p class="leccion">{{ e.leccionTitulo }}</p>
+            <p class="meta">
+              Subida el {{ formatearFecha(e.creadoEn) }} · {{ formatearTamano(e.tamanoBytes) }}
+            </p>
+
+            <div class="retroalimentacion" *ngIf="e.retroalimentacion">
+              <p class="retro-titulo"><i class="pi pi-comment"></i> Retroalimentación del profesor</p>
+              <p class="retro-texto">“{{ e.retroalimentacion }}”</p>
+              <p class="retro-fecha" *ngIf="e.revisadaEn">Revisada el {{ formatearFecha(e.revisadaEn) }}</p>
+            </div>
+
+            <p class="sin-retro" *ngIf="!e.retroalimentacion && e.estado === 'PENDIENTE'">
+              En espera de revisión del profesor…
+            </p>
+          </div>
+
+          <div class="lado">
+            <span class="estado {{ e.estado }}">{{ e.estado }}</span>
+            <a *ngIf="e.url" [href]="e.url" target="_blank" rel="noopener" class="abrir">
+              <i class="pi pi-external-link"></i> Abrir
+            </a>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </ng-container>
+</section>

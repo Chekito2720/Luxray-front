@@ -21,7 +21,8 @@ describe('AuthService ↔ backend (contrato HTTP)', () => {
     id: '111-222',
     nombre: 'Demo',
     apellido: 'User',
-    email: 'demo@luxray.com'
+    email: 'demo@luxray.com',
+    rol: 'ESTUDIANTE'
   };
   const AUTH_RES: AuthResponse = {
     token: TOKEN,

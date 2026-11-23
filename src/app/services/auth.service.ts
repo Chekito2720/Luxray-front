@@ -9,7 +9,6 @@ import {
   Usuario
 } from '../models/usuario.model';
 import { ApiResponse } from '../models/curso.model';
-
 export interface UsuarioAdmin {
   id: string;
   nombre: string;
@@ -50,6 +49,8 @@ export class AuthService {
   readonly usuario   = this._usuario.asReadonly();
   readonly isLoggedIn = computed(() => !!this._usuario());
   readonly isAdmin     = computed(() => this._usuario()?.rol === 'ADMIN');
+  /** El profesor revisa las evidencias de práctica de los alumnos. */
+  readonly isProfesor = computed(() => this._usuario()?.rol === 'PROFESOR');
 
   constructor(private http: HttpClient) {}
 
@@ -84,6 +85,15 @@ export class AuthService {
   // ── Admin endpoints ───────────────────────────────────────────
   getUsuariosAdmin(): Observable<ApiResponse<UsuarioAdmin[]>> {
     return this.http.get<ApiResponse<UsuarioAdmin[]>>(`${this.BASE}/admin/usuarios`);
+  }
+
+  // ── Revisión docente ──────────────────────────────────────────
+  /** Resumen de alumnos por ids: nombra a los usuarios del panel de revisión. */
+  usuariosPorIds(ids: string[]): Observable<ApiResponse<Usuario[]>> | null {
+    if (!ids.length) return null;
+    return this.http.get<ApiResponse<Usuario[]>>(
+      `${this.BASE}/usuarios`, { params: { ids: ids.join(',') } }
+    );
   }
 
   getCursosAdmin(): Observable<ApiResponse<CursoAdmin[]>> {

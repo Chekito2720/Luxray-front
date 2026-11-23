@@ -66,6 +66,9 @@ export class LoginComponent {
     }
     if (!this.password) {
       this.passwordError = 'La contraseña es requerida.'; valid = false;
+    } else if (this.password.length < 8) {
+      // Misma regla mínima que el backend (@Size(min = 8))
+      this.passwordError = 'La contraseña debe tener al menos 8 caracteres.'; valid = false;
     }
     if (!valid) return;
 

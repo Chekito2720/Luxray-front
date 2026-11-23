@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard } from './guards/auth.guard';
 import { adminGuard } from './guards/admin.guard';
+import { profesorGuard } from './guards/profesor.guard';
 
 export const routes: Routes = [
   {
@@ -59,6 +60,18 @@ export const routes: Routes = [
         canActivate: [authGuard],
         loadComponent: () =>
           import('./pages/mis-cursos/mis-cursos').then(m => m.MisCursosComponent)
+      },
+      {
+        path: 'revisiones',
+        canActivate: [profesorGuard],
+        loadComponent: () =>
+          import('./pages/revisiones/revisiones').then(m => m.RevisionesComponent)
+      },
+      {
+        path: 'expediente',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('./pages/expediente/expediente').then(m => m.ExpedienteComponent)
       },
       {
         path: 'dashboard',
