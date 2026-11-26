@@ -31,12 +31,12 @@
     {
       "name": "api-publicos",
       "urls": ["**/api/cursos", "**/api/cursos/buscar", "**/api/search"],
-      "version": 2,
+      "version": 3,
       "cacheConfig": {
         "strategy": "freshness",
         "maxSize": 30,
         "maxAge": "30m",
-        "timeout": "5s"
+        "timeout": "45s"
       }
     }
   ]

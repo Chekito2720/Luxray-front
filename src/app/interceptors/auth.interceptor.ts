@@ -1,8 +1,11 @@
 import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { catchError, throwError } from 'rxjs';
+import { catchError, retry, throwError, timer } from 'rxjs';
 import { AuthService } from '../services/auth.service';
+
+const METODOS_IDEMPOTENTES = new Set(['GET', 'HEAD', 'OPTIONS']);
+const ESTADOS_REINTENTABLES = new Set([502, 503, 504]);
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
@@ -15,6 +18,20 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     : req;
 
   return next(authReq).pipe(
+    // Los servicios gratuitos de Render se duermen tras 15 minutos. La
+    // primera petición puede devolver 502 mientras despierta; sólo se
+    // reintentan lecturas, nunca altas o cambios.
+    retry({
+      count: 3,
+      delay: (error: unknown, intento: number) => {
+        if (error instanceof HttpErrorResponse
+            && METODOS_IDEMPOTENTES.has(req.method.toUpperCase())
+            && ESTADOS_REINTENTABLES.has(error.status)) {
+          return timer(intento * 5000);
+        }
+        throw error;
+      }
+    }),
     catchError((error: HttpErrorResponse) => {
       const cuentaInvalida = error.status === 403
         && error.error?.code === 'ACCOUNT_REVALIDATION_FAILED';

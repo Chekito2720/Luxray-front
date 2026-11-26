@@ -130,6 +130,42 @@ describe('authInterceptor (frontend ↔ backend glue)', () => {
     expect(navigateSpy).not.toHaveBeenCalled();
   });
 
+  it('reintenta una lectura ante 502 sin cerrar la sesión', async () => {
+    vi.useFakeTimers();
+    try {
+      localStorage.setItem('luxray_token', TOKEN);
+      let exitoso = false;
+
+      http.get('/api/cursos').subscribe({ next: () => { exitoso = true; } });
+
+      httpMock.expectOne('/api/cursos').flush('bad', { status: 502, statusText: 'Bad Gateway' });
+      await vi.advanceTimersByTimeAsync(5000);
+      httpMock.expectOne('/api/cursos').flush({ success: true, data: [] });
+
+      expect(exitoso).toBe(true);
+      expect(localStorage.getItem('luxray_token')).toBe(TOKEN);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('no reintenta escrituras ante 502', async () => {
+    vi.useFakeTimers();
+    try {
+      let errores = 0;
+
+      http.post('/api/cursos', {}).subscribe({ error: () => { errores++; } });
+
+      httpMock.expectOne('/api/cursos').flush('bad', { status: 502, statusText: 'Bad Gateway' });
+      await vi.advanceTimersByTimeAsync(20000);
+
+      expect(errores).toBe(1);
+      httpMock.expectNone('/api/cursos');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('en 500 propaga el error sin tocar la sesión', () => {
     localStorage.setItem('luxray_token', TOKEN);
     const navigateSpy = vi.spyOn(router, 'navigate');
