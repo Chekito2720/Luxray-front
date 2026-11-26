@@ -1,13 +1,13 @@
 <section class="expediente-page">
   <header class="page-header">
     <h1><i class="pi pi-folder-open"></i> Mi expediente de prácticas</h1>
-    <p>Historial completo de las evidencias que has subido, con el estado de la
-       revisión del profesor y su retroalimentación.</p>
+    <p>Historial completo de tus versiones, la lista de cotejo, la calificación y la
+       retroalimentación del profesor.</p>
 
     <div class="resumen" *ngIf="!cargando()">
       <div class="kpi">
         <strong>{{ total() }}</strong>
-        <span>Evidencias subidas</span>
+        <span>Prácticas vigentes</span>
       </div>
       <div class="kpi ok">
         <strong>{{ aprobadas() }}</strong>
@@ -23,34 +23,49 @@
   <ng-container *ngIf="!cargando()">
     <div class="vacio" *ngIf="grupos().length === 0">
       <i class="pi pi-camera"></i>
-      <p>Aún no has subido evidencias de práctica.</p>
-      <p class="sub">Entra a un curso desde tu teléfono: en cada lección verás el panel
-         “Evidencia de práctica” para tomar la foto de tu trabajo.</p>
+      <p>Aún no has entregado prácticas.</p>
+      <p class="sub">Entra a un curso y en cada actividad sube la foto y el PDF de tu práctica.</p>
     </div>
 
     <div class="grupo-curso" *ngFor="let g of grupos()">
-      <h2>
-        <i class="pi pi-book"></i>
-        {{ g.cursoTitulo }}
-      </h2>
+      <h2><i class="pi pi-book"></i> {{ g.cursoTitulo }}</h2>
 
       <ul class="lista-evidencias">
-        <li *ngFor="let e of g.evidencias">
-          <div class="mini-thumb" [class.video]="!esImagen(e.contentType)">
-            <img *ngIf="esImagen(e.contentType)" [src]="e.url" [alt]="e.nombreArchivo" loading="lazy" />
-            <i *ngIf="!esImagen(e.contentType)" class="pi pi-video"></i>
+        <li *ngFor="let e of g.entregas">
+          <div class="mini-thumb" *ngIf="archivoDe(e, 'FOTO') as foto; else sinFoto">
+            <img [src]="foto.url" [alt]="foto.nombreArchivo" loading="lazy" />
           </div>
+          <ng-template #sinFoto>
+            <div class="mini-thumb sin-foto"><i class="pi pi-image"></i></div>
+          </ng-template>
 
           <div class="datos">
-            <p class="leccion">{{ e.leccionTitulo }}</p>
-            <p class="meta">
-              Subida el {{ formatearFecha(e.creadoEn) }} · {{ formatearTamano(e.tamanoBytes) }}
-            </p>
+            <p class="leccion">{{ e.leccionTitulo }} · Versión {{ e.version }}</p>
+            <p class="meta">Entregada el {{ formatearFecha(e.creadoEn) }} · {{ e.archivos.length }} archivos</p>
+
+            <div class="archivos-expediente">
+              <a *ngFor="let archivo of e.archivos" [href]="archivo.url" target="_blank" rel="noopener">
+                <i class="pi" [class.pi-image]="archivo.tipoArchivo === 'FOTO'"
+                   [class.pi-file-pdf]="archivo.tipoArchivo === 'PDF'"
+                   [class.pi-video]="archivo.tipoArchivo === 'VIDEO'"></i>
+                {{ archivo.nombreArchivo }}
+              </a>
+            </div>
 
             <div class="retroalimentacion" *ngIf="e.retroalimentacion">
               <p class="retro-titulo"><i class="pi pi-comment"></i> Retroalimentación del profesor</p>
               <p class="retro-texto">“{{ e.retroalimentacion }}”</p>
               <p class="retro-fecha" *ngIf="e.revisadaEn">Revisada el {{ formatearFecha(e.revisadaEn) }}</p>
+            </div>
+
+            <div class="criterios-expediente" *ngIf="e.criterios.length">
+              <strong>Lista de cotejo</strong>
+              <ul>
+                <li *ngFor="let criterio of e.criterios" [class.no-cumplido]="!criterio.cumplido">
+                  <i class="pi" [class.pi-check]="criterio.cumplido" [class.pi-times]="!criterio.cumplido"></i>
+                  {{ criterio.descripcion }} · {{ criterio.puntos }} pts
+                </li>
+              </ul>
             </div>
 
             <p class="sin-retro" *ngIf="!e.retroalimentacion && e.estado === 'PENDIENTE'">
@@ -60,9 +75,7 @@
 
           <div class="lado">
             <span class="estado {{ e.estado }}">{{ e.estado }}</span>
-            <a *ngIf="e.url" [href]="e.url" target="_blank" rel="noopener" class="abrir">
-              <i class="pi pi-external-link"></i> Abrir
-            </a>
+            <strong class="nota" *ngIf="e.puntuacion !== null && e.puntuacion !== undefined">{{ e.puntuacion }}/100</strong>
           </div>
         </li>
       </ul>

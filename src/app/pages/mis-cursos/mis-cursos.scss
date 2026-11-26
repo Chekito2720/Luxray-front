@@ -250,6 +250,36 @@
     background: var(--blue-dark);
 }
 
+.curso-acciones {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    margin-top: 0.3rem;
+}
+
+.curso-acciones .btn-continuar {
+    margin-top: 0;
+}
+
+.btn-foro {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 10px;
+    border: 1.5px solid var(--blue-primary);
+    border-radius: var(--radius);
+    color: var(--blue-primary);
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 0.2s, color 0.2s;
+}
+
+.btn-foro:hover {
+    background: var(--blue-light);
+}
+
 /* ─── EMPTY STATE ─── */
 .empty-state {
     text-align: center;

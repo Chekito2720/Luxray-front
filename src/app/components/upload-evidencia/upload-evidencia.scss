@@ -24,6 +24,134 @@
   }
 }
 
+.reemplazo-aviso,
+.reemplazo-panel {
+  margin-bottom: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  border: 1px solid #f2cf83;
+  background: #fffbeb;
+
+  p {
+    margin: 0;
+    color: #735b1c;
+    font-size: 0.78rem;
+  }
+}
+
+.reemplazo-aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+
+  i {
+    margin-top: 0.12rem;
+    color: #b28704;
+  }
+}
+
+.reemplazo-panel {
+  h4 {
+    margin: 0 0 0.3rem;
+    color: #735b1c;
+    font-size: 0.9rem;
+  }
+
+  ul {
+    margin: 0.75rem 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.55rem;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.78);
+    color: #4b5563;
+    font-size: 0.76rem;
+    min-width: 0;
+  }
+
+  li span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  li small {
+    color: #92400e;
+  }
+
+  li strong {
+    margin-left: auto;
+    color: #2e7d32;
+    font-size: 0.68rem;
+  }
+}
+
+.reemplazo-requisitos {
+  display: flex;
+  gap: 0.45rem;
+  margin-bottom: 0.75rem;
+
+  span {
+    padding: 0.2rem 0.5rem;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #64748b;
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+
+  .cumplido {
+    background: #e3f6e8;
+    color: #2e7d32;
+  }
+}
+
+.reemplazo-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.btn-confirmar-reemplazo,
+.btn-cancelar-reemplazo {
+  padding: 0.55rem 0.75rem;
+  border: 0;
+  border-radius: 8px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-confirmar-reemplazo {
+  background: #9a6700;
+  color: #fff;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.btn-cancelar-reemplazo {
+  background: #fff;
+  color: #735b1c;
+  border: 1px solid #e6c76d;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
 .evidencia-acciones {
   display: flex;
   gap: 0.6rem;
@@ -217,6 +345,112 @@
       &.PENDIENTE  { background: #fff4d6; color: #b28704; }
       &.APROBADA   { background: #e3f6e8; color: #2e7d32; }
       &.RECHAZADA  { background: #fde8e8; color: #c62828; }
+      &.INCOMPLETA { background: #f1f5f9; color: #64748b; }
+    }
+
+    .calificacion {
+      margin: 0.3rem 0 0;
+      color: #1f2937;
+      font-size: 0.78rem;
     }
   }
+}
+
+.cotejo-panel {
+  margin-bottom: 1rem;
+  padding: 0.9rem 1rem;
+  border-radius: 10px;
+  border: 1px solid #d7e5f2;
+  background: rgba(255, 255, 255, 0.78);
+
+  h4 {
+    margin: 0 0 0.3rem;
+    color: #1a3c5e;
+    font-size: 0.92rem;
+  }
+
+  .cotejo-ayuda {
+    margin: 0 0 0.6rem;
+    color: #64748b;
+    font-size: 0.76rem;
+  }
+
+  ol {
+    margin: 0;
+    padding-left: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    color: #334155;
+    font-size: 0.79rem;
+
+    strong {
+      flex-shrink: 0;
+      color: #1a3c5e;
+    }
+  }
+}
+
+.btn-evidencia.btn-pdf {
+  background: #7c3aed;
+
+  &:hover { background: #6d28d9; }
+}
+
+.requisitos {
+  display: flex;
+  gap: 0.55rem;
+  margin-top: 0.75rem;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.3rem 0.6rem;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #64748b;
+    font-size: 0.73rem;
+    font-weight: 600;
+  }
+
+  .cumplido {
+    background: #e3f6e8;
+    color: #2e7d32;
+  }
+}
+
+.archivos-entrega {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.35rem;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    max-width: 100%;
+    padding: 0.3rem 0.5rem;
+    border-radius: 6px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 0.72rem;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  small { color: #64748b; }
+}
+
+.evid-fila .fecha {
+  margin-left: auto;
+  color: #94a3b8;
+  font-size: 0.68rem;
 }

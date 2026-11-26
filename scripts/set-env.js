@@ -1,33 +1,78 @@
 #!/usr/bin/env node
 // scripts/set-env.js
-// Genera environment.prod.ts inyectando API_URL desde variable de entorno (Vercel)
+// Genera environment.prod.ts inyectando API_URL desde variables de entorno.
 
 const fs = require('fs');
 const path = require('path');
 
-// set-env.js : genera environment.prod.ts inyectando API_URL.
-// Acepta URL absoluta (https://host/api) o relativa (/api) para que el
-// Nginx del contenedor sirva la app en cualquier máquina/IP sin recompilar.
-
-// Docker/Nginx puede usar /api; en Vercel hay que definir la URL absoluta de Render.
-let apiUrl = process.env.API_URL || '/api';
-if (!/^(\/|https?:\/\/)/.test(apiUrl)) {
-  apiUrl = 'https://' + apiUrl;
+/** Quita barras finales sin convertir una URL absoluta en una ruta inválida. */
+function sinBarrasFinales(url) {
+  return url.replace(/\/+$/, '');
 }
-const envPath = path.resolve(__dirname, '../src/environments/environment.prod.ts');
 
-const content = `export const environment = {
+/** Une una base y una ruta con exactamente una barra entre ambas. */
+function unir(base, segmento) {
+  const baseLimpia = sinBarrasFinales(base);
+  const segmentoLimpio = String(segmento).replace(/^\/+/, '');
+  return baseLimpia ? `${baseLimpia}/${segmentoLimpio}` : `/${segmentoLimpio}`;
+}
+
+/**
+ * Normaliza API_URL. Docker/Nginx puede usar /api; Vercel necesita una URL
+ * HTTPS absoluta al gateway de Render.
+ */
+function normalizarApiUrl(valor) {
+  let apiUrl = (valor || '/api').trim();
+  if (!/^(\/|https?:\/\/)/i.test(apiUrl)) {
+    apiUrl = 'https://' + apiUrl;
+  }
+  apiUrl = sinBarrasFinales(apiUrl) || '/';
+  if (process.env.VERCEL && !/^https:\/\//i.test(apiUrl)) {
+    throw new Error('API_URL debe ser una URL HTTPS absoluta al gateway de Render en Vercel');
+  }
+  return apiUrl;
+}
+
+function construirChatWsUrl(apiUrl) {
+  const baseWs = /^https?:\/\//i.test(apiUrl)
+    ? apiUrl.replace(/^http/i, 'ws')
+    : apiUrl;
+  return unir(baseWs, 'cursos/ws');
+}
+
+function construirEnvironment(apiUrl) {
+  const chatWsUrl = construirChatWsUrl(apiUrl);
+  const escapado = valor => valor.replace(/'/g, "\\'");
+
+  return `export const environment = {
   production: true,
-  apiUrl: '${apiUrl.replace(/'/g, "\\'")}',
+  apiUrl: '${escapado(apiUrl)}',
+  chatWsUrl: '${escapado(chatWsUrl)}',
   services: {
-    auth:      '${apiUrl.replace(/'/g, "\\'")}/auth',
-    cursos:    '${apiUrl.replace(/'/g, "\\'")}/cursos',
-    usuarios:  '${apiUrl.replace(/'/g, "\\'")}/auth',
-    analytics: '${apiUrl.replace(/'/g, "\\'")}/analytics',
-    busqueda:  '${apiUrl.replace(/'/g, "\\'")}/search'
+    auth:      '${escapado(unir(apiUrl, 'auth'))}',
+    cursos:    '${escapado(unir(apiUrl, 'cursos'))}',
+    usuarios:  '${escapado(unir(apiUrl, 'auth'))}',
+    analytics: '${escapado(unir(apiUrl, 'analytics'))}',
+    busqueda:  '${escapado(unir(apiUrl, 'search'))}'
   }
 };
 `;
+}
 
-fs.writeFileSync(envPath, content, 'utf8');
-console.log(`✅ environment.prod.ts generado con API_URL=${apiUrl}`);
+function main() {
+  const apiUrl = normalizarApiUrl(process.env.API_URL);
+  const envPath = process.env.ENV_OUTPUT_PATH
+    ? path.resolve(process.env.ENV_OUTPUT_PATH)
+    : path.resolve(__dirname, '../src/environments/environment.prod.ts');
+  fs.writeFileSync(envPath, construirEnvironment(apiUrl), 'utf8');
+  console.log(`✅ environment.prod.ts generado con API_URL=${apiUrl}`);
+}
+
+if (require.main === module) main();
+
+module.exports = {
+  construirChatWsUrl,
+  construirEnvironment,
+  normalizarApiUrl,
+  unir
+};

@@ -114,4 +114,16 @@ export class AdminService {
   togglePublicado(id: string): Observable<ApiResponse<CursoAdmin>> {
     return this.http.patch<ApiResponse<CursoAdmin>>(`${this.CURSOS_BASE}/admin/${id}/publicado`, null);
   }
+
+  // ═══════════════ PROFESORES POR CLASE ═══════════════
+
+  listarProfesoresCurso(cursoId: string): Observable<ApiResponse<string[]>> {
+    return this.http.get<ApiResponse<string[]>>(`${this.CURSOS_BASE}/admin/${cursoId}/profesores`);
+  }
+
+  guardarProfesoresCurso(cursoId: string, profesorIds: string[]): Observable<ApiResponse<string[]>> {
+    return this.http.put<ApiResponse<string[]>>(`${this.CURSOS_BASE}/admin/${cursoId}/profesores`, {
+      profesorIds
+    });
+  }
 }

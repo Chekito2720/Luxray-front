@@ -172,3 +172,27 @@ ul { list-style: none; padding: 0; margin: 0; }
   .lr-hide-sm { display: none !important; }
   .lr-container { padding: 0 1rem; }
 }
+
+/* ── Enlace al foro en el detalle de curso ────────────────── */
+.curso-acciones-superior {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.8rem;
+}
+
+.foro-curso-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.8rem;
+  border-radius: 7px;
+  background: #111827;
+  color: var(--lr-yellow-bolt);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.foro-curso-link:hover {
+  background: #263244;
+}

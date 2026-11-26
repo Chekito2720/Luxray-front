@@ -92,6 +92,44 @@ describe('authInterceptor (frontend ↔ backend glue)', () => {
     expect(auth.isLoggedIn()).toBe(false);
   });
 
+  it('en 403 de revalidación de cuenta: cierra la sesión y redirige', () => {
+    localStorage.setItem('luxray_token', TOKEN);
+    localStorage.setItem('luxray_usuario', JSON.stringify({ id: '1', nombre: 'X' }));
+    const navigateSpy = vi.spyOn(router, 'navigate');
+
+    http.get('/api/cursos/mis-cursos').subscribe({ error: () => {} });
+
+    const req = httpMock.expectOne('/api/cursos/mis-cursos');
+    req.flush(
+      {
+        success: false,
+        code: 'ACCOUNT_REVALIDATION_FAILED',
+        message: 'La cuenta ya no está activa o su rol cambió'
+      },
+      { status: 403, statusText: 'Forbidden' }
+    );
+
+    expect(localStorage.getItem('luxray_token')).toBeNull();
+    expect(localStorage.getItem('luxray_usuario')).toBeNull();
+    expect(navigateSpy).toHaveBeenCalledOnce();
+  });
+
+  it('en 403 de autorización normal: no cierra la sesión', () => {
+    localStorage.setItem('luxray_token', TOKEN);
+    const navigateSpy = vi.spyOn(router, 'navigate');
+
+    http.get('/api/cursos/revisiones').subscribe({ error: () => {} });
+
+    const req = httpMock.expectOne('/api/cursos/revisiones');
+    req.flush(
+      { success: false, message: 'No gestionas esta clase' },
+      { status: 403, statusText: 'Forbidden' }
+    );
+
+    expect(localStorage.getItem('luxray_token')).toBe(TOKEN);
+    expect(navigateSpy).not.toHaveBeenCalled();
+  });
+
   it('en 500 propaga el error sin tocar la sesión', () => {
     localStorage.setItem('luxray_token', TOKEN);
     const navigateSpy = vi.spyOn(router, 'navigate');

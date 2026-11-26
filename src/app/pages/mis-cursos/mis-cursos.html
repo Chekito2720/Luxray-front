@@ -38,7 +38,12 @@
             <p class="next-lesson">
                 Próxima lección: <strong>{{ inscripcion.proximaLeccion }}</strong>
             </p>
-            <button class="btn-continuar" (click)="continuar(inscripcion)">CONTINUAR CURSO</button>
+            <div class="curso-acciones">
+              <button class="btn-continuar" (click)="continuar(inscripcion)">CONTINUAR CURSO</button>
+              <a class="btn-foro" [routerLink]="['/foro', inscripcion.cursoId]">
+                <i class="pi pi-comments"></i> Foro de la clase
+              </a>
+            </div>
         </div>
     </div>
 

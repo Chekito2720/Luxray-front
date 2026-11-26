@@ -66,6 +66,17 @@
   <!-- ── CONTENIDO PRINCIPAL ── -->
   <main class="contenido-main">
 
+    <div class="curso-acciones-superior">
+      <a class="foro-curso-link" [routerLink]="['/foro', cursoId]">
+        <i class="pi pi-comments"></i> Foro de la clase
+      </a>
+    </div>
+
+    <div class="aviso-entrega" *ngIf="avisoEntrega" role="alert">
+      <i class="pi pi-exclamation-triangle"></i>
+      <span>{{ avisoEntrega }}</span>
+    </div>
+
     <!-- Hamburger button (solo móvil) -->
     <button class="sidebar-toggle" (click)="toggleSidebar()" aria-label="Abrir menú de lecciones" aria-expanded="{{sidebarOpen}}">
       <span class="hamburger-line"></span>
@@ -102,8 +113,9 @@
       <h2 class="leccion-titulo-main">{{ leccionActiva.titulo }}</h2>
       <p class="leccion-descripcion">{{ leccionActiva.descripcion }}</p>
 
-      <button class="btn-completar" (click)="marcarCompletado()" [disabled]="leccionActiva.completada">
-        {{ leccionActiva.completada ? '✓ COMPLETADO' : 'MARCAR COMO COMPLETADO' }}
+      <button class="btn-completar" (click)="marcarCompletado()"
+              [disabled]="leccionActiva.completada || leccionActiva.puedeCompletarEntrega || sincronizandoProgreso">
+        {{ textoBotonCompletar() }}
       </button>
     </ng-container>
 
@@ -133,8 +145,9 @@
         <p class="lectura-vacia">Esta lección aún no tiene contenido publicado.</p>
       </ng-template>
 
-      <button class="btn-completar" (click)="marcarCompletado()" [disabled]="leccionActiva.completada">
-        {{ leccionActiva.completada ? '✓ COMPLETADO' : 'MARCAR COMO LEÍDA' }}
+      <button class="btn-completar" (click)="marcarCompletado()"
+              [disabled]="leccionActiva.completada || leccionActiva.puedeCompletarEntrega || sincronizandoProgreso">
+        {{ textoBotonCompletar() }}
       </button>
     </ng-container>
 
@@ -190,7 +203,8 @@
     <app-upload-evidencia
       *ngIf="leccionActiva"
       [leccionId]="leccionActiva.id"
-      [leccionTitulo]="leccionActiva.titulo">
+      [leccionTitulo]="leccionActiva.titulo"
+      (entregaCambiada)="actualizarRequisitosEntrega($event)">
     </app-upload-evidencia>
 
     <!-- ══ ESTADO VACÍO ══ -->

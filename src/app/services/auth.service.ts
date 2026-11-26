@@ -1,6 +1,6 @@
 import { Injectable, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
+import { Observable, Subject, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
   LoginRequest,
@@ -35,12 +35,18 @@ export interface CursoAdmin {
   creadoEn?: string;
 }
 
+export type CambioSesion = 'LOGIN' | 'LOGOUT';
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
 
   private readonly BASE              = environment.services.auth;
   private readonly TOKEN_KEY         = 'luxray_token';
   private readonly USER_KEY          = 'luxray_usuario';
+  private readonly sesionCambiadaSubject = new Subject<CambioSesion>();
+
+  /** Permite a servicios con cache invalidarla al cambiar la cuenta activa. */
+  readonly sesionCambiada$ = this.sesionCambiadaSubject.asObservable();
 
   // Signal reactivo con el usuario actual
   private _usuario = signal<Usuario | null>(this.cargarUsuarioLocal());
@@ -105,6 +111,9 @@ export class AuthService {
     localStorage.removeItem(this.TOKEN_KEY);
     localStorage.removeItem(this.USER_KEY);
     this._usuario.set(null);
+    // Se notifica incluso si el estado local ya estaba incompleto: puede haber
+    // una caché del foro de una sesión anterior que deba descartarse.
+    this.sesionCambiadaSubject.next('LOGOUT');
   }
 
   getToken(): string | null {
@@ -116,6 +125,8 @@ export class AuthService {
     localStorage.setItem(this.TOKEN_KEY, res.token);
     localStorage.setItem(this.USER_KEY, JSON.stringify(res.usuario));
     this._usuario.set(res.usuario);
+    // Cualquier inicio de sesión invalida datos WebSocket y HTTP del usuario anterior.
+    this.sesionCambiadaSubject.next('LOGIN');
   }
 
   private cargarUsuarioLocal(): Usuario | null {

@@ -1,0 +1,55 @@
+<section class="foro-page">
+  <header class="foro-header">
+    <div>
+      <a [routerLink]="rutaVolver()" class="volver"><i class="pi pi-arrow-left"></i> {{ textoVolver() }}</a>
+      <h1><i class="pi pi-comments"></i> {{ cursoTitulo }}</h1>
+      <p>Comparte opiniones, dudas y respuestas con los alumnos y profesores de esta clase.</p>
+    </div>
+    <span class="estado-conexion" [class.conectado]="conexion() === 'CONECTADO'">
+      <i class="pi pi-circle-fill"></i>
+      {{ conexion() === 'CONECTADO' ? 'En tiempo real' : conexion() === 'CONECTANDO' ? 'Conectando…' : 'Sin conexión' }}
+    </span>
+  </header>
+
+  <div class="cargando" *ngIf="cargando()">
+    <i class="pi pi-spin pi-spinner"></i> Abriendo el foro…
+  </div>
+
+  <p class="error-general" *ngIf="error()"><i class="pi pi-exclamation-triangle"></i> {{ error() }}</p>
+  <p class="error-general" *ngIf="errorConexion() && !error()"><i class="pi pi-exclamation-triangle"></i> {{ errorConexion() }}</p>
+
+  <div class="chat-panel" *ngIf="!cargando()">
+    <div class="mensajes" #listaMensajes>
+      <div class="sin-mensajes" *ngIf="mensajes().length === 0">
+        <i class="pi pi-comments"></i>
+        <h3>Aún no hay mensajes</h3>
+        <p>Sé la primera persona en iniciar una conversación en esta clase.</p>
+      </div>
+
+      <article class="mensaje" *ngFor="let mensaje of mensajes()"
+               [class.propio]="esMio(mensaje)"
+               [class.docente]="mensaje.autorRol === 'PROFESOR' || mensaje.autorRol === 'ADMIN'">
+        <div class="avatar">{{ mensaje.autorNombre.charAt(0) || '?' }}</div>
+        <div class="burbuja">
+          <div class="mensaje-meta">
+            <strong>{{ esMio(mensaje) ? 'Tú' : mensaje.autorNombre }}</strong>
+            <span class="rol">{{ rolEtiqueta(mensaje.autorRol) }}</span>
+            <time>{{ mensaje.creadoEn | date:'short' }}</time>
+          </div>
+          <p>{{ mensaje.contenido }}</p>
+        </div>
+      </article>
+    </div>
+
+    <form class="composer" (ngSubmit)="enviar()">
+      <textarea [(ngModel)]="mensaje" name="mensaje" maxlength="2000" rows="2"
+                placeholder="Escribe una pregunta o comparte tu opinión…"
+                [disabled]="enviando()"></textarea>
+      <div class="composer-actions">
+        <span>{{ mensaje.length }}/2000</span>
+        <button pButton type="submit" label="Enviar" icon="pi pi-send"
+                [loading]="enviando()" [disabled]="!mensaje.trim()"></button>
+      </div>
+    </form>
+  </div>
+</section>

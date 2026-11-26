@@ -1,8 +1,54 @@
-<div class="evidencia-panel" *ngIf="esMovil">
+<div class="evidencia-panel" *ngIf="esAlumno">
   <div class="evidencia-header">
-    <h3>📱 Evidencia de práctica</h3>
-    <p>Sube una foto o video demostrando la práctica de «{{ leccionTitulo }}» para validar tu aprendizaje.</p>
+    <h3>📚 Entrega de la actividad</h3>
+    <p>Para «{{ leccionTitulo }}» debes subir una <strong>foto</strong> y el <strong>PDF</strong> de la práctica.
+       La actividad podrá completarse cuando ambos archivos sean revisados y aprobados por el profesor.</p>
   </div>
+
+  <!-- Lista de cotejo de la actividad -->
+  <section class="cotejo-panel" *ngIf="listaCotejo.length > 0">
+    <h4><i class="pi pi-list-check"></i> Lista de cotejo de la actividad</h4>
+    <p class="cotejo-ayuda">Revisa estos criterios antes de entregar. Tu profesor los usará para calificar tu práctica.</p>
+    <ol>
+      <li *ngFor="let criterio of listaCotejo">
+        <span>{{ criterio.descripcion }}</span>
+        <strong>{{ criterio.puntos }} pts</strong>
+      </li>
+    </ol>
+  </section>
+
+  <!-- Reemplazo explícito: preparar archivos no modifica el historial. -->
+  <section class="reemplazo-aviso" *ngIf="esReemplazo && !hayReemplazoPreparado">
+    <i class="pi pi-info-circle"></i>
+    <p>La entrega actual ya tiene foto y PDF. Si eliges archivos nuevos, se preparará un
+       <strong>reemplazo</strong>; la versión actual no cambiará hasta que confirmes.</p>
+  </section>
+
+  <section class="reemplazo-panel" *ngIf="hayReemplazoPreparado">
+    <h4><i class="pi pi-sync"></i> Reemplazo pendiente</h4>
+    <p>Selecciona una foto y un PDF nuevos. No se ha creado otra versión todavía.</p>
+    <ul>
+      <li *ngFor="let archivo of pendientesReemplazo">
+        <span>{{ iconoDe(archivo.tipo) }} {{ archivo.meta.nombreArchivo }}</span>
+        <small>{{ formatearTamano(archivo.blob.size) }}</small>
+        <strong *ngIf="archivo.registrado">Registrado</strong>
+      </li>
+    </ul>
+    <div class="reemplazo-requisitos">
+      <span [class.cumplido]="!!pendienteDe('FOTO')">Foto</span>
+      <span [class.cumplido]="!!pendienteDe('PDF')">PDF</span>
+    </div>
+    <div class="reemplazo-acciones">
+      <button type="button" class="btn-confirmar-reemplazo"
+              [disabled]="!puedeConfirmarReemplazo"
+              (click)="confirmarReemplazo()">
+        {{ confirmandoReemplazo ? 'Enviando reemplazo…' : 'Confirmar y enviar reemplazo' }}
+      </button>
+      <button type="button" class="btn-cancelar-reemplazo"
+              [disabled]="!puedeCancelarReemplazo"
+              (click)="cancelarReemplazo()">Cancelar</button>
+    </div>
+  </section>
 
   <!-- Cámara dentro de la app (getUserMedia) -->
   <div class="camara-view" *ngIf="camaraAbierta">
@@ -19,11 +65,17 @@
       <span>📷</span> Tomar foto
     </button>
     <button class="btn-evidencia" (click)="elegirDeGaleria()" [disabled]="subiendo">
-      <span>🖼️</span> Galería
+      <span>🖼️</span> Foto / video
     </button>
-    <!-- Respaldo: el selector del sistema (cámara como opción directa) -->
-    <input #fileFoto    type="file" accept="image/*" capture="environment" hidden (change)="abrirSelectorArchivo($event)" />
-    <input #fileGaleria type="file" accept="image/*,video/*" hidden (change)="abrirSelectorArchivo($event)" />
+    <button class="btn-evidencia btn-pdf" (click)="filePdf.click()" [disabled]="subiendo">
+      <span>📄</span> Subir PDF
+    </button>
+    <input #fileFoto type="file" accept="image/*" capture="environment" hidden
+           (change)="abrirSelectorFoto($event)" />
+    <input #fileGaleria type="file" accept="image/*,video/*" hidden
+           (change)="abrirSelectorFoto($event)" />
+    <input #filePdf type="file" accept="application/pdf,.pdf" hidden
+           (change)="abrirSelectorPdf($event)" />
   </div>
 
   <!-- Progreso -->
@@ -38,19 +90,43 @@
   <p class="evidencia-ok" *ngIf="!subiendo && estadoTexto && !error">✅ {{ estadoTexto }}</p>
   <p class="evidencia-error" *ngIf="error">⚠️ {{ error }}</p>
 
-  <!-- Historial de evidencias subidas -->
-  <div class="evidencia-lista" *ngIf="listaEvidencias.length > 0">
-    <h4>Evidencias registradas</h4>
+  <!-- Estado de archivos obligatorios -->
+  <div class="requisitos" *ngIf="ultimaEntrega">
+    <span [class.cumplido]="tieneTipo(ultimaEntrega, 'FOTO')">
+      <i class="pi" [class.pi-check-circle]="tieneTipo(ultimaEntrega, 'FOTO')"
+         [class.pi-circle]="!tieneTipo(ultimaEntrega, 'FOTO')"></i>
+      Foto
+    </span>
+    <span [class.cumplido]="tieneTipo(ultimaEntrega, 'PDF')">
+      <i class="pi" [class.pi-check-circle]="tieneTipo(ultimaEntrega, 'PDF')"
+         [class.pi-circle]="!tieneTipo(ultimaEntrega, 'PDF')"></i>
+      PDF
+    </span>
+  </div>
+
+  <!-- Historial de versiones -->
+  <div class="evidencia-lista" *ngIf="listaEntregas.length > 0">
+    <h4>Historial de entregas</h4>
     <ul>
-      <li *ngFor="let e of listaEvidencias">
+      <li *ngFor="let entrega of listaEntregas">
         <div class="evid-fila">
-          <span class="icono">{{ iconoDe(e.contentType) }}</span>
-          <span class="nombre">{{ e.nombreArchivo }}</span>
-          <span class="tamano">{{ formatearTamano(e.tamanoBytes) }}</span>
-          <span class="estado-pill {{ e.estado }}">{{ estadoEtiqueta(e.estado) }}</span>
+          <strong>Versión {{ entrega.version }}</strong>
+          <span class="estado-pill {{ entrega.estado }}">{{ estadoEtiqueta(entrega.estado) }}</span>
+          <span class="fecha">{{ entrega.creadoEn | date:'short' }}</span>
         </div>
-        <p class="retroalimentacion" *ngIf="e.retroalimentacion">
-          <span class="retro-icono">💬</span> {{ e.retroalimentacion }}
+        <div class="archivos-entrega">
+          <a *ngFor="let archivo of entrega.archivos" [href]="archivo.url"
+             target="_blank" rel="noopener">
+            <span>{{ iconoDe(archivo.tipoArchivo) }}</span>
+            {{ archivo.nombreArchivo }}
+            <small>({{ formatearTamano(archivo.tamanoBytes) }})</small>
+          </a>
+        </div>
+        <p class="retroalimentacion" *ngIf="entrega.retroalimentacion">
+          <span class="retro-icono">💬</span> {{ entrega.retroalimentacion }}
+        </p>
+        <p class="calificacion" *ngIf="entrega.puntuacion !== null && entrega.puntuacion !== undefined">
+          Calificación: <strong>{{ entrega.puntuacion }}/100</strong>
         </p>
       </li>
     </ul>

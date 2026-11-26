@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard } from './guards/auth.guard';
+import { authenticatedGuard, authGuard, guestGuard } from './guards/auth.guard';
 import { adminGuard } from './guards/admin.guard';
 import { profesorGuard } from './guards/profesor.guard';
 
@@ -24,6 +24,11 @@ export const routes: Routes = [
         path: 'cursos',
         loadComponent: () =>
           import('./pages/admin/cursos/admin-cursos').then(m => m.AdminCursosComponent)
+      },
+      {
+        path: 'asignaciones',
+        loadComponent: () =>
+          import('./pages/admin/asignaciones/asignaciones').then(m => m.AdminAsignacionesComponent)
       },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: '**', redirectTo: 'dashboard' }
@@ -66,6 +71,12 @@ export const routes: Routes = [
         canActivate: [profesorGuard],
         loadComponent: () =>
           import('./pages/revisiones/revisiones').then(m => m.RevisionesComponent)
+      },
+      {
+        path: 'foro/:cursoId',
+        canActivate: [authenticatedGuard],
+        loadComponent: () =>
+          import('./pages/foro/foro').then(m => m.ForoComponent)
       },
       {
         path: 'expediente',

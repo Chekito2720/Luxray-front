@@ -42,7 +42,7 @@
             <div class="card-image">
                 <!-- Imagen real si icon es una URL -->
                 <img
-                  *ngIf="curso.icon?.startsWith('http'); else iconBlock"
+                  *ngIf="curso.icon.startsWith('http'); else iconBlock"
                   [src]="curso.icon"
                   [alt]="curso.titulo"
                   class="card-img-real"
@@ -50,10 +50,10 @@
                 <!-- Fallback: clase PrimeIcons o emoji -->
                 <ng-template #iconBlock>
                   <div class="card-img-placeholder" [style.background]="curso.color">
-                    <span class="card-img-icon" *ngIf="curso.icon?.startsWith('pi-')">
+                    <span class="card-img-icon" *ngIf="curso.icon.startsWith('pi-')">
                       <i [class]="'pi ' + curso.icon"></i>
                     </span>
-                    <span class="card-img-icon" *ngIf="!curso.icon?.startsWith('pi-')">
+                    <span class="card-img-icon" *ngIf="!curso.icon.startsWith('pi-')">
                       {{ curso.icon }}
                     </span>
                   </div>

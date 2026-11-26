@@ -1,0 +1,59 @@
+<div class="admin-page">
+  <p-toast></p-toast>
+
+  <div class="page-header">
+    <h1 class="page-title">Profesores por clase</h1>
+    <p class="page-subtitle">Asigna a cada profesor las clases cuyas entregas y foros puede administrar.</p>
+  </div>
+
+  <div class="assignment-card">
+    <div class="course-picker">
+      <label for="curso-asignacion">Clase</label>
+      <select id="curso-asignacion"
+              [ngModel]="cursoId()"
+              (ngModelChange)="cambiarCurso($event)"
+              [disabled]="cargando()">
+        <option *ngFor="let curso of cursos()" [value]="curso.id">
+          {{ curso.titulo }}
+        </option>
+      </select>
+      <p *ngIf="!cargando()">Los profesores seleccionados podrán revisar las entregas y participar en el foro de <strong>{{ nombreCurso() }}</strong>.</p>
+    </div>
+
+    <div class="loading" *ngIf="cargando()">
+      <i class="pi pi-spin pi-spinner"></i> Cargando asignación…
+    </div>
+
+    <div class="teacher-list" *ngIf="!cargando()">
+      <div class="teacher-empty" *ngIf="profesores().length === 0">
+        <i class="pi pi-user-minus"></i>
+        <p>No hay usuarios activos con rol <strong>Profesor</strong>.</p>
+        <a routerLink="/admin/usuarios">Ir a Usuarios</a>
+      </div>
+
+      <label class="teacher-option" *ngFor="let profesor of profesores()">
+        <input type="checkbox"
+               [checked]="estaSeleccionado(profesor.id)"
+               (change)="alternarProfesor(profesor.id, $any($event.target).checked)" />
+        <span class="teacher-avatar">{{ profesor.nombre.charAt(0) }}{{ profesor.apellido.charAt(0) }}</span>
+        <span class="teacher-data">
+          <strong>{{ profesor.nombre }} {{ profesor.apellido }}</strong>
+          <small>{{ profesor.email }}</small>
+        </span>
+        <span class="teacher-role">Profesor</span>
+      </label>
+    </div>
+
+    <div class="assignment-footer" *ngIf="!cargando() && cursos().length > 0">
+      <span>{{ seleccionados().length }} profesor(es) seleccionado(s)</span>
+      <button pButton label="Guardar asignación" icon="pi pi-save"
+              [loading]="guardando()" [disabled]="!cursoId() || !cargaAsignacionOk()"
+              (click)="guardar()"></button>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <i class="pi pi-info-circle"></i>
+    <p>Mientras no exista ninguna asignación en la plataforma, los profesores conservan acceso a todas las clases por compatibilidad. Al guardar la primera asignación, se aplica la separación por clase.</p>
+  </div>
+</div>

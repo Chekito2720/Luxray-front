@@ -16,8 +16,11 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(authReq).pipe(
     catchError((error: HttpErrorResponse) => {
-      if (error.status === 401 && token) {
-        // Solo redirigir si teníamos sesión (evita loops en login)
+      const cuentaInvalida = error.status === 403
+        && error.error?.code === 'ACCOUNT_REVALIDATION_FAILED';
+      if (token && (error.status === 401 || cuentaInvalida)) {
+        // Cierra una sesión que el backend ya no reconoce (token expirado,
+        // cuenta desactivada o cambio de rol) y evita un bucle de errores.
         auth.logout();
         router.navigate(['/auth/login'], { queryParams: { returnUrl: router.url } });
       }

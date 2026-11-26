@@ -172,4 +172,48 @@
   &.PENDIENTE { background: #fff4d6; color: #b28704; }
   &.APROBADA  { background: #e3f6e8; color: #2e7d32; }
   &.RECHAZADA { background: #fde8e8; color: #c62828; }
+  &.INCOMPLETA { background: #f1f5f9; color: #64748b; }
+}
+
+.archivos-expediente {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    max-width: 100%;
+    padding: 0.25rem 0.45rem;
+    border-radius: 6px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 0.72rem;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+}
+
+.criterios-expediente {
+  margin-top: 0.6rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 8px;
+  background: #f8fafc;
+
+  > strong { color: #374151; font-size: 0.75rem; }
+  ul { margin: 0.3rem 0 0; padding-left: 1.1rem; }
+  li { color: #2e7d32; font-size: 0.72rem; }
+  li.no-cumplido { color: #c62828; }
+}
+
+.lado .nota {
+  color: #111827;
+  font-size: 1.05rem;
+}
+
+.mini-thumb.sin-foto {
+  background: #e2e8f0;
+  color: #94a3b8;
 }

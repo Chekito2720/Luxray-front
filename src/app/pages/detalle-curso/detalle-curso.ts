@@ -1,10 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { RouterModule, ActivatedRoute } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { CursosService } from '../../services/cursos.service';
-import { UploadEvidenciaComponent } from '../../components/upload-evidencia/upload-evidencia';
+import { CambioEntrega, UploadEvidenciaComponent } from '../../components/upload-evidencia/upload-evidencia';
 
 export interface Pregunta {
   id: string;
@@ -23,6 +24,10 @@ export interface LeccionDetalle {
   contenido?: string;
   videoUrl?: string;
   preguntas?: Pregunta[];
+  /** La última versión fue aprobada por el profesor. */
+  puedeCompletarEntrega?: boolean;
+  /** La última versión tiene foto y PDF y espera revisión docente. */
+  entregaEnRevision?: boolean;
 }
 
 export interface Seccion {
@@ -38,12 +43,14 @@ export interface Seccion {
   templateUrl: './detalle-curso.html',
   styleUrls: ['./detalle-curso.scss']
 })
-export class DetalleCursoComponent implements OnInit {
+export class DetalleCursoComponent implements OnInit, OnDestroy {
 
   cursoId = '';
   curso: any = null;
   loading = true;
   error = '';
+  avisoEntrega = '';
+  sincronizandoProgreso = false;
 
   searchLeccion = '';
   secciones: Seccion[] = [];
@@ -64,6 +71,10 @@ export class DetalleCursoComponent implements OnInit {
   quizAprobado = false;
   puntajeObtenido = 0;
 
+  private paramSubscription?: Subscription;
+  private cargaSeq = 0;
+  private progresoSeq = 0;
+
   constructor(
     private route: ActivatedRoute,
     private cursosService: CursosService,
@@ -71,16 +82,28 @@ export class DetalleCursoComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.cursoId = this.route.snapshot.paramMap.get('id') ?? '';
-    this.cargarCurso();
+    this.paramSubscription = this.route.paramMap.subscribe(params => {
+      this.cursoId = params.get('id') ?? '';
+      this.cargarCurso();
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.paramSubscription?.unsubscribe();
+    this.cargaSeq++;
+    this.progresoSeq++;
   }
 
   cargarCurso(): void {
+    const secuencia = ++this.cargaSeq;
+    const cursoId = this.cursoId;
     this.loading = true;
     this.error = '';
+    this.avisoEntrega = '';
 
-    this.cursosService.getCursoPorId(this.cursoId).subscribe({
+    this.cursosService.getCursoPorId(cursoId).subscribe({
       next: (resp) => {
+        if (secuencia !== this.cargaSeq || cursoId !== this.cursoId) return;
         if (!resp.success || !resp.data) {
           this.error = resp.message ?? 'No se pudo cargar el curso';
           this.loading = false;
@@ -94,10 +117,11 @@ export class DetalleCursoComponent implements OnInit {
         this.secciones = this.agruparEnSecciones(detalle.lecciones ?? []);
         this.seccionesFiltradas = [...this.secciones];
         this.leccionActiva = this.getPrimeraLeccionPendiente();
-        this.cargarProgreso();
+        this.cargarProgreso(cursoId);
         this.loading = false;
       },
       error: (err) => {
+        if (secuencia !== this.cargaSeq || cursoId !== this.cursoId) return;
         this.error = err?.error?.message ?? 'Error al cargar el curso';
         this.loading = false;
       }
@@ -129,10 +153,13 @@ export class DetalleCursoComponent implements OnInit {
   }
 
   /** Carga el progreso real del usuario desde /mis-cursos. */
-  private cargarProgreso(): void {
+  private cargarProgreso(cursoId = this.cursoId): void {
+    const secuencia = ++this.progresoSeq;
+    this.sincronizandoProgreso = true;
     this.cursosService.getMisCursos().subscribe({
       next: (resp) => {
-        const m = resp.data?.find((x: any) => x.cursoId === this.cursoId);
+        if (secuencia !== this.progresoSeq || cursoId !== this.cursoId) return;
+        const m = resp.data?.find((x: any) => x.cursoId === cursoId);
         if (m) {
           this.progreso = {
             leccionesCompletadas: m.leccionesCompletadas ?? 0,
@@ -140,8 +167,12 @@ export class DetalleCursoComponent implements OnInit {
             porcentaje: m.porcentaje ?? 0
           };
         }
+        this.sincronizandoProgreso = false;
       },
-      error: () => { /* silencioso */ }
+      error: () => {
+        if (secuencia !== this.progresoSeq || cursoId !== this.cursoId) return;
+        this.sincronizandoProgreso = false;
+      }
     });
   }
 
@@ -174,41 +205,56 @@ export class DetalleCursoComponent implements OnInit {
 
   seleccionarLeccion(leccion: LeccionDetalle): void {
     this.leccionActiva = leccion;
+    this.avisoEntrega = '';
     this.reiniciarQuiz();
   }
 
-  // ── Video/Lectura: marcar completado ─────────────────────────
+  /** Actualiza únicamente la lección que originó el evento de entrega. */
+  actualizarRequisitosEntrega(cambio: CambioEntrega): void {
+    const leccion = this.secciones.flatMap(seccion => seccion.lecciones)
+      .find(item => item.id === cambio.leccionId);
+    let cambioDeEstado = false;
+    if (leccion) {
+      cambioDeEstado = leccion.completada !== cambio.completada;
+      leccion.puedeCompletarEntrega = cambio.puedeCompletar;
+      leccion.entregaEnRevision = cambio.enRevision;
+      // La aprobación docente completa la lección en el backend de forma
+      // atómica. El frontend sólo refleja ese estado; no lo vuelve a escribir.
+      leccion.completada = cambio.completada;
+    }
+    if (this.leccionActiva?.id === cambio.leccionId) {
+      this.avisoEntrega = cambio.puedeCompletar
+        ? ''
+        : cambio.enRevision
+          ? 'La entrega está en revisión docente. Podrás completar la actividad cuando sea aprobada.'
+          : '';
+    }
+    // El agregado también se recalcula en el servidor al aprobar o reemplazar.
+    if (cambioDeEstado) this.cargarProgreso();
+  }
+
+  textoBotonCompletar(): string {
+    if (!this.leccionActiva) return 'ACTIVIDAD SIN ARCHIVOS';
+    if (this.leccionActiva.completada) return '✓ COMPLETADO';
+    if (this.leccionActiva.entregaEnRevision) return 'ESPERA LA REVISIÓN DOCENTE';
+    if (!this.leccionActiva.puedeCompletarEntrega) return 'SUBE FOTO Y PDF PARA COMPLETAR';
+    return 'SINCRONIZANDO APROBACIÓN…';
+  }
+
+  // ── Reconciliar el progreso ya guardado por el servidor ──────
   marcarCompletado(): void {
-    if (!this.leccionActiva || this.leccionActiva.completada) return;
+    if (!this.leccionActiva || this.leccionActiva.completada || this.sincronizandoProgreso) return;
+    if (!this.leccionActiva.puedeCompletarEntrega) {
+      this.avisoEntrega = this.leccionActiva.entregaEnRevision
+        ? 'La entrega está en revisión docente. Podrás completar la actividad cuando sea aprobada.'
+        : 'Primero sube la foto y el PDF de la práctica y espera la aprobación del profesor.';
+      return;
+    }
+    // El endpoint de completar ya no se usa: al aprobar, el backend marca la
+    // lección y recalcula el progreso dentro de la misma transacción.
     this.leccionActiva.completada = true;
-    this.cursosService.marcarLeccionCompletada(this.cursoId, this.leccionActiva.id).subscribe({
-      next: () => {
-        this.actualizarProgresoLocal(1);
-        this.avanzarSiguienteLeccion();
-      },
-      error: (err) => {
-        // Si falla el backend, revertimos el cambio local
-        this.leccionActiva!.completada = false;
-        this.error = err?.error?.message ?? 'No se pudo guardar el progreso';
-      }
-    });
-  }
-
-  private actualizarProgresoLocal(delta: number): void {
-    this.progreso.leccionesCompletadas += delta;
-    if (this.progreso.totalLecciones > 0) {
-      this.progreso.porcentaje = Math.round(
-        (this.progreso.leccionesCompletadas * 100) / this.progreso.totalLecciones
-      );
-    }
-  }
-
-  avanzarSiguienteLeccion(): void {
-    const todas = this.secciones.flatMap(s => s.lecciones);
-    const idx = todas.findIndex(l => l.id === this.leccionActiva?.id);
-    if (idx >= 0 && idx < todas.length - 1) {
-      setTimeout(() => this.leccionActiva = todas[idx + 1], 500);
-    }
+    this.avisoEntrega = '';
+    this.cargarProgreso();
   }
 
   // ── Quiz ───────────────────────────────────────────────────────
@@ -230,11 +276,17 @@ export class DetalleCursoComponent implements OnInit {
     this.quizAprobado = this.puntajeObtenido >= Math.ceil(total * 0.7);
     this.quizEnviado = true;
     if (this.quizAprobado && !this.leccionActiva.completada) {
+      if (!this.leccionActiva.puedeCompletarEntrega) {
+        this.avisoEntrega = this.leccionActiva.entregaEnRevision
+          ? 'Aprobaste el cuestionario; la entrega está en revisión docente.'
+          : 'Aprobaste el cuestionario, pero falta subir la foto y el PDF y obtener la aprobación del profesor.';
+        return;
+      }
+      // La entrega aprobada ya completó la lección en el servidor. Evitamos
+      // una segunda escritura local o un POST que pudiera duplicar avance.
+      this.avisoEntrega = '';
       this.leccionActiva.completada = true;
-      this.cursosService.marcarLeccionCompletada(this.cursoId, this.leccionActiva.id).subscribe({
-        next: () => this.actualizarProgresoLocal(1),
-        error: () => { /* el local queda marcado, se reintentará al volver */ }
-      });
+      this.cargarProgreso();
     }
   }
 

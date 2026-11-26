@@ -27,7 +27,8 @@ export class AdminLayoutComponent implements OnDestroy {
   readonly menuItems: MenuItem[] = [
     { label: 'Dashboard', ruta: '/admin/dashboard', icono: 'pi pi-chart-bar' },
     { label: 'Usuarios', ruta: '/admin/usuarios', icono: 'pi pi-users' },
-    { label: 'Cursos', ruta: '/admin/cursos', icono: 'pi pi-book' }
+    { label: 'Cursos', ruta: '/admin/cursos', icono: 'pi pi-book' },
+    { label: 'Profesores por clase', ruta: '/admin/asignaciones', icono: 'pi pi-user-edit' }
   ];
 
   private sub = this.router.events.pipe(

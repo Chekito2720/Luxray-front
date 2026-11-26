@@ -30,7 +30,7 @@
   "dataGroups": [
     {
       "name": "api-publicos",
-      "urls": ["**/api/cursos*", "**/api/search*"],
+      "urls": ["**/api/cursos", "**/api/cursos/buscar", "**/api/search"],
       "version": 2,
       "cacheConfig": {
         "strategy": "freshness",

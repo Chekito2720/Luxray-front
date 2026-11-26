@@ -1,35 +1,33 @@
-import { Component, OnInit, signal, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
-import { RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
 import {
-  EvidenciasService, EvidenciaDetalle
+  ArchivoEntrega, Entrega, EvidenciasService, TipoArchivo
 } from '../../services/evidencias.service';
 
 interface GrupoCurso {
   cursoId: string;
   cursoTitulo: string;
-  evidencias: EvidenciaDetalle[];
+  entregas: Entrega[];
 }
 
-/**
- * Expediente del alumno: historial completo de sus evidencias de práctica,
- * con el estado de cada revisión y la retroalimentación del profesor,
- * para consulta en cualquier momento.
- */
+/** Expediente del alumno: versiones, archivos, lista de cotejo y calificación. */
 @Component({
   selector: 'app-expediente',
   standalone: true,
-  imports: [CommonModule, ToastModule, RouterLink],
+  imports: [CommonModule, ToastModule],
   providers: [MessageService],
   templateUrl: './expediente.html',
   styleUrls: ['./expediente.scss']
 })
-export class ExpedienteComponent implements OnInit {
+export class ExpedienteComponent implements OnInit, OnDestroy {
 
   private evidenciasSvc = inject(EvidenciasService);
   private msg = inject(MessageService);
+  private cambiosSubscription?: Subscription;
+  private cargaSeq = 0;
 
   cargando = signal(true);
   grupos = signal<GrupoCurso[]>([]);
@@ -37,45 +35,65 @@ export class ExpedienteComponent implements OnInit {
   aprobadas = signal(0);
 
   ngOnInit(): void {
+    this.cambiosSubscription = this.evidenciasSvc.cambios$.subscribe(() => this.cargar());
     this.cargar();
   }
 
+  ngOnDestroy(): void {
+    this.cambiosSubscription?.unsubscribe();
+    this.cargaSeq++;
+  }
+
   cargar(): void {
+    const secuencia = ++this.cargaSeq;
     this.cargando.set(true);
     this.evidenciasSvc.expediente().subscribe({
       next: res => {
+        if (secuencia !== this.cargaSeq) return;
         const lista = res.data ?? [];
-        this.total.set(lista.length);
-        this.aprobadas.set(lista.filter(e => e.estado === 'APROBADA').length);
+        const vigentes = this.versionesVigentes(lista);
+        // Los KPI resumen prácticas actuales, no cada versión histórica.
+        this.total.set(vigentes.length);
+        this.aprobadas.set(vigentes.filter(e => e.estado === 'APROBADA').length);
         this.grupos.set(this.agruparPorCurso(lista));
         this.cargando.set(false);
       },
       error: () => {
+        if (secuencia !== this.cargaSeq) return;
         this.cargando.set(false);
         this.msg.add({ severity: 'error', summary: 'Error', detail: 'No se pudo cargar tu expediente' });
       }
     });
   }
 
-  private agruparPorCurso(lista: EvidenciaDetalle[]): GrupoCurso[] {
+  /** Devuelve sólo la versión vigente de cada actividad y excluye SUPERADA. */
+  private versionesVigentes(lista: Entrega[]): Entrega[] {
+    const porActividad = new Map<string, Entrega>();
+    for (const entrega of lista) {
+      if (entrega.estado === 'SUPERADA') continue;
+      const clave = `${entrega.usuarioId}:${entrega.leccionId}`;
+      const actual = porActividad.get(clave);
+      if (!actual || entrega.version > actual.version) {
+        porActividad.set(clave, entrega);
+      }
+    }
+    return [...porActividad.values()];
+  }
+
+  private agruparPorCurso(lista: Entrega[]): GrupoCurso[] {
     const mapa = new Map<string, GrupoCurso>();
     for (const e of lista) {
       const clave = e.cursoId ?? e.cursoTitulo ?? 'otros';
       if (!mapa.has(clave)) {
-        mapa.set(clave, {
-          cursoId: e.cursoId ?? '',
-          cursoTitulo: e.cursoTitulo ?? 'Curso',
-          evidencias: []
-        });
+        mapa.set(clave, { cursoId: e.cursoId ?? '', cursoTitulo: e.cursoTitulo ?? 'Curso', entregas: [] });
       }
-      mapa.get(clave)!.evidencias.push(e);
+      mapa.get(clave)!.entregas.push(e);
     }
     return [...mapa.values()];
   }
 
-  // ── Helpers de vista ──────────────────────────────────────────
-  esImagen(contentType: string): boolean {
-    return contentType?.startsWith('image/');
+  archivoDe(entrega: Entrega, tipo: TipoArchivo): ArchivoEntrega | undefined {
+    return (entrega.archivos ?? []).find(a => a.tipoArchivo === tipo);
   }
 
   formatearTamano(bytes: number): string {
