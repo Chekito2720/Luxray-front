@@ -24,8 +24,10 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     retry({
       count: 3,
       delay: (error: unknown, intento: number) => {
+        const metodo = req.method.toUpperCase();
+        const esLoginIdempotente = metodo === 'POST' && req.url.endsWith('/auth/login');
         if (error instanceof HttpErrorResponse
-            && METODOS_IDEMPOTENTES.has(req.method.toUpperCase())
+            && (METODOS_IDEMPOTENTES.has(metodo) || esLoginIdempotente)
             && ESTADOS_REINTENTABLES.has(error.status)) {
           return timer(intento * 5000);
         }

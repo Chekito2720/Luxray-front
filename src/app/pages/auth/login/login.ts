@@ -92,8 +92,16 @@ export class LoginComponent {
       },
       error: (err) => {
         this.loading = false;
-        this.errorGeneral = err?.error?.message || 'Credenciales incorrectas. Intenta de nuevo.';
+        this.errorGeneral = this.mensajeErrorLogin(err);
       }
     });
+  }
+
+  private mensajeErrorLogin(err: any): string {
+    const status = Number(err?.status ?? 0);
+    if (status === 0 || [502, 503, 504].includes(status)) {
+      return 'El servicio está despertando o no responde. Espera unos segundos e intenta de nuevo.';
+    }
+    return err?.error?.message || 'Credenciales incorrectas. Intenta de nuevo.';
   }
 }

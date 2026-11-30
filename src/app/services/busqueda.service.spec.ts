@@ -22,6 +22,32 @@ describe('BusquedaService', () => {
     }
   ));
 
+  it('acepta hits planos de cursos-service y el formato histórico con source', inject(
+    [BusquedaService, HttpTestingController],
+    (svc: BusquedaService, httpMock: HttpTestingController) => {
+      const apiResp = {
+        data: {
+          query: 'electricidad', total: 2, page: 0, size: 10,
+          cursos: [{ id: 'c1', titulo: 'Fundamentos', nivelKey: 'basico' }],
+          lecciones: [],
+          conceptos: [{ id: 'x', score: 1, source: { termino: 'Voltaje' } }],
+          faqs: []
+        },
+        success: true
+      };
+
+      svc.buscar('electricidad').subscribe(r => {
+        expect(r.total).toBe(2);
+        expect(r.cursos[0].nivelKey).toBe('basico');
+        expect(r.conceptos[0].termino).toBe('Voltaje');
+      });
+
+      httpMock.expectOne(`${environment.services.busqueda}?q=electricidad`)
+        .flush(apiResp);
+      httpMock.verify();
+    }
+  ));
+
   it('llama a GET /search?q= para queries válidas', inject(
     [BusquedaService, HttpTestingController],
     (svc: BusquedaService, httpMock: HttpTestingController) => {

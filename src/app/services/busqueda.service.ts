@@ -17,10 +17,10 @@ interface SearchResponse {
   total: number;
   page: number;
   size: number;
-  cursos: SearchHitDTO<CursoHit>[];
-  lecciones: SearchHitDTO<LeccionHit>[];
-  conceptos: SearchHitDTO<ConceptoHit>[];
-  faqs: SearchHitDTO<FaqHit>[];
+  cursos: Array<SearchHitDTO<CursoHit> | CursoHit>;
+  lecciones: Array<SearchHitDTO<LeccionHit> | LeccionHit>;
+  conceptos: Array<SearchHitDTO<ConceptoHit> | ConceptoHit>;
+  faqs: Array<SearchHitDTO<FaqHit> | FaqHit>;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -56,11 +56,23 @@ export class BusquedaService {
     return {
       query: data.query,
       total: data.total,
-      cursos: data.cursos.map(h => h.source),
-      lecciones: data.lecciones.map(h => h.source),
-      conceptos: data.conceptos.map(h => h.source),
-      faqs: data.faqs.map(h => h.source)
+      cursos: this.hits(data.cursos),
+      lecciones: this.hits(data.lecciones),
+      conceptos: this.hits(data.conceptos),
+      faqs: this.hits(data.faqs)
     };
+  }
+
+  /** Acepta hits planos de cursos-service y el formato histórico {source}. */
+  private hits<T>(values: Array<SearchHitDTO<T> | T> | undefined): T[] {
+    const result: T[] = [];
+    for (const value of values ?? []) {
+      const hit = value && typeof value === 'object' && 'source' in value
+        ? (value as SearchHitDTO<T>).source
+        : value as T;
+      if (hit) result.push(hit);
+    }
+    return result;
   }
 
   private empty(q: string): BusquedaResponse {

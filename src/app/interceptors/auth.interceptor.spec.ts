@@ -149,6 +149,24 @@ describe('authInterceptor (frontend ↔ backend glue)', () => {
     }
   });
 
+  it('reintenta el login ante 502 porque es idempotente', async () => {
+    vi.useFakeTimers();
+    try {
+      let exitoso = false;
+
+      http.post('/api/auth/login', { email: 'a@b.com', password: '12345678' })
+        .subscribe({ next: () => { exitoso = true; } });
+
+      httpMock.expectOne('/api/auth/login').flush('bad', { status: 502, statusText: 'Bad Gateway' });
+      await vi.advanceTimersByTimeAsync(5000);
+      httpMock.expectOne('/api/auth/login').flush({ success: true, data: { token: 't' } });
+
+      expect(exitoso).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('no reintenta escrituras ante 502', async () => {
     vi.useFakeTimers();
     try {
